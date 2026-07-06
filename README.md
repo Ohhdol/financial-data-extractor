@@ -1,0 +1,151 @@
+# SAP Financial Data Extractor
+
+A GUI tool that pulls multi-year financial statements from DART, SEC EDGAR, and Yahoo Finance, then exports them as IB-style Excel workbooks — with an optional SAP Value Proposition sheet for presales use.
+
+![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
+
+---
+
+## What it does
+
+1. **Extracts** Income Statement, Balance Sheet, and Cash Flow data for a given company and year range
+2. **Converts** all values to KRW (live FX rates via yfinance, with fallback)
+3. **Calculates** 20+ financial KPIs with Excel formula references
+4. **Exports** a formatted `.xlsx` workbook across 5–6 sheets
+5. **Optionally generates** a SAP Value Proposition sheet mapping detected pain points to SAP solutions
+
+---
+
+## Quick Start
+
+| OS | How to run |
+|---|---|
+| macOS | Double-click `run_mac.command` |
+| Windows | Double-click `run_windows.bat` |
+
+First run: automatically creates a virtual environment and installs dependencies (~1–2 min). Subsequent runs open immediately.
+
+**Requires Python 3.8+** — download from [python.org](https://www.python.org/downloads/). On Windows, check "Add Python to PATH" during install.
+
+---
+
+## Data Sources
+
+| Region | Source | Notes |
+|---|---|---|
+| Korea (국내) | [DART OpenAPI](https://opendart.fss.or.kr) | Requires free API key. Uses consolidated (CFS) statements, falls back to standalone (OFS). |
+| United States | SEC EDGAR (XBRL) | Ticker-based lookup of 10-K filings. US GAAP. |
+| International | Yahoo Finance | Last 4 fiscal years only. Operating income uses Yahoo's normalized value — may differ from IFRS/GAAP filings. |
+
+### Getting a DART API Key
+
+1. Register at [opendart.fss.or.kr](https://opendart.fss.or.kr)
+2. Go to **인증키 신청/관리 → 오픈API 이용현황**
+3. Copy your key and paste it into the app on first use
+
+---
+
+## Output
+
+**File:** `<output_folder>/<CompanyName>_<StartYear>_<EndYear>_<Timestamp>.xlsx`
+
+| Sheet | Contents |
+|---|---|
+| Cover | Source, currency, FX rate, analysis period |
+| Income Statement | Revenue → Net Income with all line items |
+| Balance Sheet | Assets, Liabilities, Equity |
+| Cash Flow | Operating, Investing, Financing activities |
+| Financial Metrics | 20+ KPIs (auto-calculated via Excel formulas) |
+| SAP Value Proposition | Pain point diagnosis + SAP solution mapping *(optional)* |
+
+All monetary values are displayed in **KRW millions**.
+
+---
+
+## Financial Metrics Calculated
+
+| Metric | Formula |
+|---|---|
+| Revenue Growth (YoY) | (Current − Prior) / Prior |
+| Gross / Operating / Net Margin | ÷ Revenue |
+| EBITDA Margin | EBITDA ÷ Revenue |
+| ROE / ROA | Net Income ÷ Equity / Assets |
+| Debt Ratio | Total Liabilities ÷ Equity |
+| Current Ratio | Current Assets ÷ Current Liabilities |
+| DIO / DSO / DPO | Inventory, Receivables, Payables turnover days |
+| CCC | DIO + DSO − DPO |
+| FCF | Operating CF − CapEx |
+| FCF Conversion | FCF ÷ Revenue |
+| CapEx / R&D Intensity | ÷ Revenue |
+| Interest Coverage | Operating Income ÷ Interest Expense |
+| Net Debt | Total Debt − Cash |
+| EV / EBITDA | (Market Cap + Net Debt) ÷ EBITDA |
+
+---
+
+## SAP Value Proposition Sheet
+
+Automatically diagnoses financial pain points (profitability, working capital, FCF, SG&A, etc.) and maps them to SAP solutions using a YAML knowledge base.
+
+To update product names or add new solutions — **no code changes needed**, just edit `modules/sap_kb.yaml`:
+
+```yaml
+meta:
+  version: "2026-Q2"
+  last_updated: "2026-05-12"
+
+pain_solutions:
+  profitability:
+    primary: "SAP S/4HANA Finance"
+    secondary: "SAP Analytics Cloud (FP&A)"
+    approach_text: >
+      ...
+```
+
+Changes take effect on next app launch.
+
+---
+
+## Project Structure
+
+```
+├── main.py                   # GUI entry point (tkinter)
+├── run_mac.command            # macOS launcher
+├── run_windows.bat            # Windows launcher
+├── requirements.txt
+└── modules/
+    ├── dart_client.py         # DART OpenAPI extractor
+    ├── edgar_client.py        # SEC EDGAR XBRL extractor
+    ├── yahoo_client.py        # Yahoo Finance extractor
+    ├── excel_builder.py       # IB-style Excel workbook builder
+    ├── financial_metrics.py   # KPI calculation logic
+    ├── comparable_analysis.py # Pain point analysis
+    └── sap_kb.yaml            # SAP solution knowledge base
+```
+
+---
+
+## Known Limitations
+
+| Item | Detail |
+|---|---|
+| Yahoo history | Last 4 fiscal years only — use DART or EDGAR for longer ranges |
+| Yahoo operating income | Normalized value; may differ from IFRS/GAAP disclosures (e.g. SAP SE FY2024: Yahoo €7.8B vs IFRS €4.7B) |
+| DART unlisted companies | Non-listed companies with no DART disclosure obligation cannot be queried |
+| EPS (international) | Shown in original currency per share — KRW conversion not applied |
+
+---
+
+## Dependencies
+
+```
+pandas>=2.0.0
+openpyxl>=3.1.0
+requests>=2.31.0
+yfinance>=0.2.28
+pyyaml>=6.0
+```
+
+---
+
+*Built by 오석준 (seokjun.oh@sap.com) — SAP Korea Business AI STAR Intern*
