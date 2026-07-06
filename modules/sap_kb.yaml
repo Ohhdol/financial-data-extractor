@@ -1,0 +1,253 @@
+# ============================================================
+#  SAP Knowledge Base — Value Proposition 매핑 테이블
+#  분기마다 이 파일만 업데이트하면 코드 수정 없이 최신화됩니다.
+#
+#  업데이트 절차:
+#    1. SAP Korea 제품 카탈로그 / news.sap.com 확인
+#    2. 변경된 제품명·솔루션 항목을 이 파일에서 수정
+#    3. meta.version / meta.last_updated 갱신
+#    4. 앱 재시작 — 자동 반영
+# ============================================================
+
+meta:
+  version: "2026-Q2"
+  last_updated: "2026-05-28"
+  maintainer: "SAP Korea Presales"
+  note: >
+    [2026-Q2 주요 변경]
+    · SAP Ariba → SAP Spend Management (공식 외부 브랜드) / SAP Business Network (공급업체 협업)
+    · SAP Data Warehouse Cloud → SAP Datasphere (2023년 리브랜딩, 현재 표준명)
+    · Joule → Joule Agents (에이전틱 AI, Sapphire 2024 발표 / 2025 확대)
+    · SAP Business AI: 전사 AI 역량 통합 브랜드 (Joule·Datasphere·BTP 포괄)
+    · SAP Collections & Dispute Management → SAP Order-to-Cash (S/4HANA Finance 내 통합)
+    · SAP Signavio: 프로세스 인텔리전스 플랫폼 (Gartner MQ 4연속 리더, 2026)
+    · RISE with SAP / GROW with SAP: 클라우드 전환 프로그램 브랜드 유지
+    · SAP S/4HANA Cloud Public Edition / Private Edition 명칭 정착
+
+
+# ============================================================
+#  고통 영역별 SAP 솔루션 매핑
+#
+#  키: p_type (코드 내 pain_points 분류와 일치)
+#  primary   : 핵심 솔루션 (한 줄 표기)
+#  secondary : 보완 솔루션 (한 줄 표기)
+#  approach_text : Governing Message의 [SAP Approach] 단락 전체
+#                  제품명이 바뀌면 이 텍스트만 수정하면 됩니다.
+# ============================================================
+
+pain_solutions:
+
+  revenue:
+    primary: "SAP Sales Cloud (CX Suite)"
+    secondary: "SAP IBP for Supply Chain (수요 센싱·S&OP 연계)"
+    approach_text: >
+      SAP CX(Sales Cloud·Service Cloud)와 SAP IBP for Supply Chain(Demand Sensing·S&OP 연계)를 통해
+      고객 접점부터 공급망까지 End-to-End 가시성을 확보하고, SAP Joule Agents가 영업 파이프라인 분석과
+      수요 예측을 자동화하여 매출 성장 동력을 재창출합니다.
+
+  hypergrowth:
+    primary: "RISE with SAP (S/4HANA Cloud, Private Edition)"
+    secondary: "SAP Analytics Cloud (전략 계획·경영 대시보드)"
+    approach_text: >
+      RISE with SAP를 통한 S/4HANA Cloud 전환으로 확장성·표준화·실시간 가시성을 동시에 확보하고,
+      SAP Analytics Cloud(전략 계획·시나리오 모델링)와 SAP Signavio(프로세스 인텔리전스)로
+      고성장 단계별 경영 지표 모니터링 및 프로세스 최적화 체계를 구현합니다.
+
+  profitability:
+    primary: "SAP S/4HANA Finance (Group Reporting·원가 관리)"
+    secondary: "SAP Analytics Cloud (FP&A·수익성 시뮬레이션)"
+    approach_text: >
+      SAP S/4HANA Finance(실시간 P&L·원가 자동화·Group Reporting)와
+      SAP Analytics Cloud FP&A(시나리오 계획·제품·채널별 수익성 분석)로
+      원가 투명성을 확보하고, SAP Joule Agents가 결산 이상 징후를 자동 탐지하여
+      경영 의사결정 속도를 획기적으로 향상시킵니다.
+
+  fcf:
+    primary: "SAP S/4HANA Treasury & Risk Management"
+    secondary: "SAP Analytics Cloud (현금 시나리오 계획)"
+    approach_text: >
+      SAP S/4HANA Treasury & Risk Management(통합 자금 관리·유동성 예측·리스크 헤징)와
+      SAP Analytics Cloud(현금 시나리오 계획)로 현금 가시성을 확보하고,
+      SAP Joule Agents 기반 유동성 위기 조기 경보로 재무 리질리언스를 강화합니다.
+
+  wc:
+    primary: "SAP IBP for Supply Chain (통합 수요·공급 계획)"
+    secondary: "SAP Spend Management / SAP Business Network (공급업체 협업)"
+    approach_text: >
+      SAP IBP for Supply Chain(통합 수요·공급 계획·재고 최적화)와
+      SAP Spend Management(구매 최적화) 및 SAP Business Network(공급업체 실시간 협업)로
+      재고·채권·채무를 동시에 최적화하여 CCC를 단축하고 현금 가용성을 극대화합니다.
+
+  capex:
+    primary: "SAP S/4HANA Asset Management (자산 수명 주기)"
+    secondary: "SAP IBP for Supply Chain (Capital Planning 연계)"
+    approach_text: >
+      SAP S/4HANA Asset Management(자산 수명 주기 관리·예방정비)와
+      SAP IBP for Supply Chain(투자 계획 통합)으로 CapEx ROI를 극대화하고,
+      SAP Business AI 기반 예측 정비(Predictive Maintenance)로 운영비용을 절감합니다.
+
+  ar:
+    primary: "SAP S/4HANA Order-to-Cash (채권 관리·자동 회수)"
+    secondary: "SAP Analytics Cloud (채권 연령 분석·현금 예측)"
+    approach_text: >
+      SAP S/4HANA Order-to-Cash(채권 관리 자동화·고객 신용 모니터링)와
+      SAP Analytics Cloud(채권 연령 분析·현금 유입 예측)로 회수율을 높이고,
+      SAP Joule Agents가 연체 고객 조기 경보를 자동화하여 현금 유입 예측 정확도를 향상시킵니다.
+
+  sga:
+    primary: "SAP Spend Management (Source-to-Pay 전 영역)"
+    secondary: "SAP SuccessFactors HCM (인력 효율화)"
+    approach_text: >
+      SAP Spend Management(구매 가시성·Tail Spend 통제·컴플라이언스)와
+      SAP Business Network(공급업체 협업·전자 인보이스)로 간접비를 구조적으로 절감하고,
+      SAP SuccessFactors HCM으로 인력 배치 최적화 및 HR 행정 자동화를 실현합니다.
+
+  efficiency:
+    primary: "RISE with SAP / GROW with SAP (S/4HANA Cloud 전환)"
+    secondary: "SAP Business Technology Platform (BTP) + SAP Business AI"
+    approach_text: >
+      RISE with SAP(대기업 클라우드 전환) 또는 GROW with SAP(중견기업 표준화 전환)를 통해
+      S/4HANA Cloud 기반 통합 ERP 플랫폼을 구축하고, SAP BTP(지능형 기업 확장·통합)와
+      SAP Business AI(Joule Agents·Datasphere 기반 데이터 패브릭)로
+      프로세스 자동화, 실시간 인사이트, 지속 성장 인프라를 동시에 구현합니다.
+
+
+# ============================================================
+#  SAP 솔루션 아키텍처 & 주요 개선과제 (Key Improvement Areas)
+#
+#  condition 값:
+#    null          : always_include=true 시 항상 추가
+#    "ccc_or_dso"  : ccc 또는 dso 데이터 있을 때
+#    "inv_or_dio"  : inv 또는 dio 데이터 있을 때
+#    "capex_gt5"   : cap_r > 0.05 일 때
+#
+#  solutions 리스트: 줄바꿈으로 셀에 표시됩니다.
+#  제품명 변경 시 이 리스트 항목만 수정하세요.
+# ============================================================
+
+improvement_areas:
+
+  - id: "finance_close"
+    area: "재무 마감 및 경영 보고 고도화"
+    solutions:
+      - "SAP S/4HANA Finance (Group Reporting)"
+      - "SAP Analytics Cloud (FP&A · 시나리오 계획)"
+      - "SAP Joule Agents (결산 이상 탐지 자동화)"
+    benefit: "월마감 → 주마감 전환 / 실시간 P&L 드릴다운 / 연결·세그먼트 분析 자동화 / 결산 오류 AI 탐지"
+    phase: "Phase 1"
+    priority: "즉시 실행"
+    always_include: true
+    condition: null
+
+  - id: "working_capital"
+    area: "운전자본 최적화 (Working Capital)"
+    solutions:
+      - "SAP IBP for Supply Chain (S&OP · 재고 최적화)"
+      - "SAP S/4HANA Order-to-Cash (채권 자동 회수)"
+      - "SAP S/4HANA Cash Management (유동성 예측)"
+    benefit: "CCC 10~30일 단축 / 현금 가용성 향상 / 채권 회수율 5~15% 개선 / 재고 과잉 감소"
+    phase: "Phase 1"
+    priority: "즉시 실행"
+    always_include: false
+    condition: "ccc_or_dso"
+
+  - id: "supply_chain"
+    area: "공급망 가시성 및 재고 최적화"
+    solutions:
+      - "SAP IBP for Supply Chain (Demand Sensing · Supply Planning)"
+      - "SAP S/4HANA Supply Chain Management"
+      - "SAP Business Network (공급업체 실시간 협업)"
+    benefit: "재고 15~30% 절감 / 서비스 수준(OTIF) 향상 / 물류·보관비 감소 / 공급망 리스크 가시성 확보"
+    phase: "Phase 1"
+    priority: "즉시 실행"
+    always_include: false
+    condition: "inv_or_dio"
+
+  - id: "procurement"
+    area: "구매·간접비 관리 (Procurement & Spend)"
+    solutions:
+      - "SAP Spend Management (Source-to-Pay 전 영역)"
+      - "SAP Business Network (공급업체 협업·전자 인보이스)"
+      - "SAP Fieldglass (외부 인력·Contingent Workforce)"
+    benefit: "구매비용 3~8% 절감 / Tail Spend 가시성 확보 / 공급업체 리스크 조기 탐지 / 컴플라이언스 강화"
+    phase: "Phase 2"
+    priority: "단기"
+    always_include: true
+    condition: null
+
+  - id: "asset_mgmt"
+    area: "자산·설비 관리 및 CapEx ROI"
+    solutions:
+      - "SAP S/4HANA Asset Management (자산 수명 주기)"
+      - "SAP Business AI — Predictive Maintenance & Quality"
+      - "SAP IBP for Supply Chain (Capital Planning 연계)"
+    benefit: "설비 가동률 향상 / 유지보수비 10~20% 절감 / 비계획 다운타임 감소 / ROA 개선"
+    phase: "Phase 2"
+    priority: "단기"
+    always_include: false
+    condition: "capex_gt5"
+
+  - id: "analytics_ai"
+    area: "경영 분석·AI 기반 의사결정 고도화"
+    solutions:
+      - "SAP Analytics Cloud (전략 계획 · 실시간 KPI)"
+      - "SAP Datasphere (엔터프라이즈 데이터 패브릭)"
+      - "SAP Joule Agents (에이전틱 AI · 업무 자동화)"
+      - "SAP Business Technology Platform (BTP)"
+    benefit: "의사결정 속도 향상 / 재무·공급망 예측 정확도 개선 / AI 에이전트 기반 반복 업무 자동화 / 데이터 사일로 해소"
+    phase: "Phase 3"
+    priority: "중기"
+    always_include: true
+    condition: null
+
+  - id: "hr"
+    area: "인재 관리 및 인건비 최적화"
+    solutions:
+      - "SAP SuccessFactors HCM (인재·성과·보상 관리)"
+      - "SAP Fieldglass (외부 인력·Contingent Workforce)"
+      - "SAP Joule Agents for HR (HR 행정 자동화)"
+    benefit: "인력 효율성 향상 / 핵심 인재 유지율 개선 / HR 행정 자동화 / SmartRecruiters 기반 AI 채용"
+    phase: "Phase 3"
+    priority: "중기"
+    always_include: true
+    condition: null
+
+
+# ============================================================
+#  구현 로드맵 (Implementation Roadmap)
+#
+#  actions 항목의 제품명이 바뀌면 이 리스트만 수정하세요.
+#  kpi_target의 {ccc} 는 런타임에 실제 CCC 값으로 치환됩니다.
+# ============================================================
+
+roadmap:
+
+  - phase: "Phase 1  (0–6개월)"
+    theme: "Quick Win: 재무 가시성·현금 흐름 최적화"
+    actions:
+      - "RISE/GROW with SAP 적합성 평가 (Fit-to-Standard 워크숍)"
+      - "SAP Analytics Cloud FP&A PoC: 실시간 경영 대시보드 구축"
+      - "SAP Signavio 프로세스 마이닝: As-Is 프로세스 진단 및 Gap 분析"
+      - "운전자본 개선 계획 수립 (CCC 목표치 설정, IBP for Supply Chain 파일럿)"
+      - "SAP Joule Agents 파일럿: 재무 마감 이상 탐지 자동화"
+    kpi_target: "결산 주기 단축 / CCC {ccc}→목표치 설정"
+
+  - phase: "Phase 2  (6–18개월)"
+    theme: "Core Transformation: ERP·공급망·조달 통합"
+    actions:
+      - "SAP S/4HANA Cloud 전환 (재무·구매·물류 핵심 모듈)"
+      - "SAP IBP for Supply Chain 도입: S&OP 및 수요·공급 계획 통합"
+      - "SAP Spend Management Source-to-Pay 전환: 구매 컴플라이언스 강화"
+      - "SAP Business Network 연동: 공급업체 전자 인보이스·실시간 협업"
+      - "자산 관리 모듈 구축: CapEx ROI 추적 및 예측 정비 기반 마련"
+    kpi_target: "OI Margin +2~5%p / 재고 15~30% 절감 / SG&A 최적화 / 구매비용 절감"
+
+  - phase: "Phase 3  (18개월+)"
+    theme: "Autonomous Enterprise: AI·데이터 패브릭 내재화"
+    actions:
+      - "SAP Datasphere 구축: 엔터프라이즈 데이터 패브릭·외부 데이터 통합"
+      - "SAP Joule Agents 전사 확대: 재무·공급망·HR 이상 탐지 및 업무 자동화"
+      - "SAP Business AI — Predictive Maintenance 전사 적용"
+      - "SAP Analytics Cloud 전략 계획 고도화: AI 기반 시나리오 모델링"
+      - "전사 KPI 거버넌스 체계 수립 및 지속 최적화 (Autonomous Enterprise 실현)"
+    kpi_target: "ROA 향상 / FCF 지속 개선 / 데이터 기반 자율 경영 내재화"

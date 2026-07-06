@@ -1,0 +1,414 @@
+"""
+DART OpenAPI client — 국내기업 재무제표 전체 계정 추출
+"""
+from __future__ import annotations
+
+import io
+import time
+import zipfile
+import xml.etree.ElementTree as ET
+from typing import Callable, Optional
+
+import pandas as pd
+import requests
+
+BASE = "https://opendart.fss.or.kr/api"
+FS_DIV_ORDER = ["CFS", "OFS"]
+REPRT_CODE = "11011"  # 사업보고서
+
+# 표준 지표 계산용 계정명 매핑
+DART_ACCOUNT_MAP = {
+    "revenue": [
+        "매출액", "영업수익", "수익(매출액)", "매출", "순매출액",
+        "영업수익(매출액)", "매출(영업수익)", "수익",
+    ],
+    "cogs": [
+        "매출원가", "영업비용", "매출원가(영업비용)", "판매된 상품의 원가",
+    ],
+    "gross_profit": [
+        "매출총이익", "매출총손익", "매출이익",
+    ],
+    "sga": [
+        "판매비와관리비", "판매비및관리비", "판관비", "판매비와 관리비",
+    ],
+    # 판관비를 판매비 + 관리비로 별도 공시하는 기업(예: LG이노텍) 대응
+    "_sga_selling": ["판매비"],
+    "_sga_admin":   ["관리비"],
+    "operating_income": [
+        "영업이익", "영업이익(손실)", "영업손익",
+    ],
+    "net_income": [
+        "당기순이익", "당기순이익(손실)", "연결당기순이익",
+        "지배기업 소유주 귀속 당기순이익", "반기순이익", "분기순이익",
+        "계속영업당기순이익", "계속영업 당기순이익",
+    ],
+    "interest_income": [
+        "이자수익", "금융수익",
+    ],
+    "pretax_income": [
+        "법인세비용차감전순이익", "법인세비용차감전이익",
+        "법인세차감전순이익", "세전이익", "법인세비용차감전계속영업이익",
+    ],
+    "accounts_receivable": [
+        "매출채권", "매출채권 및 기타채권", "매출채권및기타채권", "단기매출채권",
+        "매출채권및기타유동채권",
+    ],
+    "accounts_payable": [
+        "매입채무", "매입채무 및 기타채무", "매입채무및기타채무", "단기매입채무",
+        "매입채무및기타유동채무",
+    ],
+    "inventory": ["재고자산"],
+    "ppe": ["유형자산", "유형자산(순액)"],
+    "total_assets": ["자산총계", "자산 총계"],
+    "total_liabilities": ["부채총계", "부채 총계"],
+    "total_equity_and_liabilities": [
+        "자본과부채총계", "부채와자본총계", "부채와 자본총계",
+        "자본및부채총계", "부채및자본총계",
+    ],
+    "stockholders_equity": [
+        "자본총계", "자본 총계", "지배기업 소유주 귀속 자본 합계",
+        "지배기업의 소유주지분", "지배기업의 소유주에게 귀속되는 자본",
+        "지배기업소유주지분",
+    ],
+    "current_assets": ["유동자산"],
+    "current_liabilities": ["유동부채"],
+    "long_term_debt": [
+        "장기차입금", "장기부채", "비유동차입금", "장기금융부채",
+        "비유동성 차입금", "장기성차입금", "사채및장기차입금",
+    ],
+    "short_term_debt": [
+        "단기차입금", "단기금융부채", "유동성장기부채",
+        "유동성장기차입금", "단기사채",
+    ],
+    # ending/beginning cash must appear BEFORE 'cash' so that '기말의현금및현금성자산'
+    # matches ending_cash (via substring '기말의현금') rather than cash (via '현금및현금성자산')
+    "ending_cash": [
+        "기말의현금및현금성자산", "기말현금및현금성자산",
+        "기말의 현금및현금성자산", "기말현금 및 현금성자산",
+        "기말의현금", "기말의 현금",
+        "기말재무상태표상현금", "기말 재무상태표상 현금",
+        "현금및현금성자산기말잔액", "기말의현금및현금성자산잔액",
+    ],
+    "beginning_cash": [
+        "기초의현금및현금성자산", "기초의 현금및현금성자산",
+        "기초현금및현금성자산", "기초의현금",
+        "기초재무상태표상현금", "기초 재무상태표상 현금",
+    ],
+    "cash": [
+        "현금및현금성자산", "현금 및 현금성자산", "현금및단기금융상품",
+    ],
+    "operating_cashflow": [
+        "영업활동현금흐름", "영업활동으로인한현금흐름",
+        "영업활동으로부터의현금흐름", "영업활동현금",
+        "영업에서창출된현금흐름", "영업으로인한현금흐름",
+    ],
+    "investing_cashflow": [
+        "투자활동현금흐름", "투자활동으로인한현금흐름",
+        "투자활동현금", "투자활동으로부터의현금흐름",
+    ],
+    "financing_cashflow": [
+        "재무활동현금흐름", "재무활동으로인한현금흐름",
+        "재무활동현금", "재무활동으로부터의현금흐름",
+    ],
+    "fx_effect": [
+        "현금및현금성자산의환율변동효과", "현금및현금성자산의 환율변동효과",
+        "환율변동효과", "환율변동으로인한현금변동",
+        "외화환산으로인한현금및현금성자산변동",
+    ],
+    "net_change_in_cash": [
+        "현금및현금성자산의증가", "현금및현금성자산의감소",
+        "현금및현금성자산의증가(감소)", "현금의증감",
+        "현금의 증감", "현금증감",
+    ],
+    "capex": [
+        "유형자산의취득", "유형자산취득", "유형자산 취득",
+        "유형자산의 취득", "유형자산 및 투자부동산 취득",
+        "유형자산및무형자산의취득", "유형자산및무형자산취득",
+        "유형자산취득으로인한현금유출", "유형자산의취득및처분",
+        "설비자산의취득", "유형자산및투자부동산의취득",
+    ],
+    "dda": [
+        "감가상각비", "유무형자산상각비", "감가상각및상각비",
+        "유형자산상각비", "감가상각비및무형자산상각비",
+    ],
+    "sbc": [
+        "주식보상비용", "주식기준보상비용",
+    ],
+    "rd_expense": [
+        "연구개발비", "경상연구개발비", "연구비",
+    ],
+    "interest_expense": [
+        "이자비용", "금융비용",
+    ],
+    "income_tax": [
+        "법인세비용", "법인세비용(이익)", "법인세",
+    ],
+    "retained_earnings": [
+        "이익잉여금", "이익잉여금(결손금)",
+    ],
+    "goodwill": ["영업권"],
+    "intangible_assets": ["무형자산"],
+    "dividends_paid": [
+        "배당금의지급", "배당금 지급", "배당금지급",
+    ],
+    "eps_basic": [
+        "기본주당이익", "기본주당순이익", "주당기본이익",
+        "계속영업기본주당이익", "계속영업 기본주당이익",
+    ],
+    "eps_diluted": [
+        "희석주당이익", "희석주당순이익", "주당희석이익",
+        "계속영업희석주당이익", "계속영업 희석주당이익",
+    ],
+}
+
+
+def _get(url: str, params: dict, retries: int = 3) -> dict:
+    for attempt in range(retries):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+            r.raise_for_status()
+            return r.json()
+        except Exception:
+            if attempt == retries - 1:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def fetch_corp_list(api_key: str, log: Callable[[str], None]) -> dict[str, str]:
+    log("DART 기업 코드 목록 다운로드 중...")
+    r = requests.get(f"{BASE}/corpCode.xml",
+                     params={"crtfc_key": api_key}, timeout=60)
+    r.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        xml_data = z.read("CORPCODE.xml")
+    root = ET.fromstring(xml_data)
+    corp_map: dict[str, str] = {}
+    for item in root.findall("list"):
+        name = (item.findtext("corp_name") or "").strip()
+        code = (item.findtext("corp_code") or "").strip()
+        if name and code:
+            corp_map[name] = code
+    log(f"  → {len(corp_map):,}개 기업 로드 완료")
+    return corp_map
+
+
+def search_company(corp_map: dict[str, str], keyword: str) -> list[tuple[str, str]]:
+    kw = keyword.strip()
+    exact = [(n, c) for n, c in corp_map.items() if n == kw]
+    if exact:
+        return exact
+    return [(n, c) for n, c in corp_map.items() if kw in n][:20]
+
+
+def _match(account_nm: str, candidates: list[str],
+           exclude_prefixes: tuple = ()) -> bool:
+    nm = account_nm.strip().replace(" ", "").replace(" ", "")
+    if exclude_prefixes:
+        for pfx in exclude_prefixes:
+            if nm.startswith(pfx.replace(" ", "").replace(" ", "")):
+                return False
+    for c in candidates:
+        c_norm = c.replace(" ", "")
+        if c_norm == nm:
+            return True
+        if len(c_norm) >= 3 and c_norm in nm:
+            return True
+    return False
+
+
+def _val(raw: str) -> Optional[float]:
+    cleaned = str(raw or "").replace(",", "").replace(" ", "").strip()
+    if not cleaned or cleaned in ("-", "—", ""):
+        return None
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
+def extract_dart(
+    api_key: str,
+    corp_code: str,
+    corp_name: str,
+    start_year: int,
+    end_year: int,
+    log: Callable[[str], None],
+) -> dict:
+    """
+    반환:
+    {
+        "year_data":   {year: {key: value}},
+        "raw_by_year": {year: {"IS": rows, "BS": rows, "CF": rows}},
+        "Metrics Raw": DataFrame,
+    }
+    """
+    year_data: dict[int, dict[str, Optional[float]]] = {}
+    raw_by_year: dict[int, dict[str, list]] = {}
+
+    for year in range(start_year, end_year + 1):
+        log(f"  [{corp_name}] {year}년 재무제표 조회 중...")
+        rows_all: list[dict] = []
+        fs_used = None
+
+        for fs_div in FS_DIV_ORDER:
+            data = _get(f"{BASE}/fnlttSinglAcntAll.json", {
+                "crtfc_key": api_key,
+                "corp_code": corp_code,
+                "bsns_year": str(year),
+                "reprt_code": REPRT_CODE,
+                "fs_div": fs_div,
+            })
+            if data.get("status") == "000" and data.get("list"):
+                rows_all = data["list"]
+                fs_used = fs_div
+                break
+
+        if not rows_all:
+            log(f"    → {year}년 데이터 없음")
+            continue
+
+        log(f"    → {year}년 {fs_used}, {len(rows_all)}개 항목")
+
+        # statement별 행 분리 — BS/IS/CF 교차 오염 방지
+        # 예: CF의 "유형자산처분" 항목이 BS "유형자산"보다 먼저 매칭되는 문제 차단
+        is_rows = [r for r in rows_all if r.get("sj_div") in ("IS", "CIS")]
+        bs_rows = [r for r in rows_all if r.get("sj_div") == "BS"]
+        cf_rows = [r for r in rows_all if r.get("sj_div") == "CF"]
+
+        STMT_FOR: dict[str, list] = {
+            "revenue":             is_rows,
+            "cogs":                is_rows,
+            "gross_profit":        is_rows,
+            "sga":                 is_rows,
+            "_sga_selling":        is_rows,
+            "_sga_admin":          is_rows,
+            "operating_income":    is_rows,
+            "net_income":          is_rows,
+            "interest_income":     is_rows,
+            "pretax_income":       is_rows,
+            "rd_expense":          is_rows,
+            "interest_expense":    is_rows,
+            "income_tax":          is_rows,
+            "eps_basic":           is_rows,
+            "eps_diluted":         is_rows,
+            "accounts_receivable": bs_rows,
+            "accounts_payable":    bs_rows,
+            "inventory":           bs_rows,
+            "ppe":                 bs_rows,
+            "total_assets":        bs_rows,
+            "total_liabilities":   bs_rows,
+            "total_equity_and_liabilities": bs_rows,
+            "stockholders_equity": bs_rows,
+            "current_assets":      bs_rows,
+            "current_liabilities": bs_rows,
+            "long_term_debt":      bs_rows,
+            "short_term_debt":     bs_rows,
+            "cash":                bs_rows,
+            "retained_earnings":   bs_rows,
+            "goodwill":            bs_rows,
+            "intangible_assets":   bs_rows,
+            "operating_cashflow":  cf_rows,
+            "investing_cashflow":  cf_rows,
+            "financing_cashflow":  cf_rows,
+            "ending_cash":         cf_rows,
+            "beginning_cash":      cf_rows,
+            "fx_effect":           cf_rows,
+            "net_change_in_cash":  cf_rows,
+            "capex":               cf_rows,
+            "dda":                 cf_rows,
+            "sbc":                 cf_rows,
+            "dividends_paid":      cf_rows,
+        }
+
+        # 표준 지표 추출 (3-pass)
+        # Pass 1: 후보 우선순위대로 완전일치(exact) + 값 존재 확인
+        # Pass 2: substring fallback (첫 번째 일치 행에 값이 있어야 채택)
+        # Pass 3: 계정명 변경(rename) 대응 — Pass 1/2 모두 값 없을 때,
+        #         후보 우선순위대로 매칭되는 모든 행을 재스캔하여 값이 있는 첫 행 채택.
+        #         예: '계속영업 당기순이익'(빈값)과 '당기순이익'(값 있음)이 같은 연도에
+        #         공존할 때, Pass 1/2는 우선순위 높은 '계속영업 당기순이익'의 빈값에서
+        #         멈추지만 Pass 3는 계속 스캔하여 '당기순이익'의 값을 채택한다.
+        metrics: dict[str, Optional[float]] = {}
+        for key, candidates in DART_ACCOUNT_MAP.items():
+            search_rows = STMT_FOR.get(key, rows_all)
+            found = False
+            # Pass 1: exact match in candidate priority order
+            for cand in candidates:
+                c_norm = cand.replace(" ", "")
+                for row in search_rows:
+                    nm = (row.get("account_nm", "") or "").strip().replace(" ", "").replace("\xa0", "")
+                    if c_norm == nm:
+                        v = _val(row.get("thstrm_amount", ""))
+                        if v is not None:
+                            metrics[key] = v
+                            found = True
+                            break
+                if found:
+                    break
+            # Pass 2: substring fallback
+            if not found:
+                _excl = ("기말", "기초") if key == "cash" else ()
+                for row in search_rows:
+                    if _match(row.get("account_nm", ""), candidates, exclude_prefixes=_excl):
+                        v = _val(row.get("thstrm_amount", ""))
+                        if v is not None:
+                            metrics[key] = v
+                            found = True
+                            break
+            # Pass 3: rename/alias fallback — rescan all candidates regardless of
+            # which name matched, accepting the first row that has a non-None value.
+            # This handles years where DART renamed an account: the old name may
+            # still appear with a blank amount while the new name carries the value.
+            if not found:
+                _excl = ("기말", "기초") if key == "cash" else ()
+                for cand in candidates:
+                    c_norm = cand.replace(" ", "")
+                    for row in search_rows:
+                        nm = (row.get("account_nm", "") or "").strip().replace(" ", "").replace("\xa0", "")
+                        # exact or substring match (same rules as Pass 1/2)
+                        if c_norm == nm or (len(c_norm) >= 3 and c_norm in nm):
+                            if not _excl or not any(nm.startswith(p.replace(" ", "")) for p in _excl):
+                                v = _val(row.get("thstrm_amount", ""))
+                                if v is not None:
+                                    metrics[key] = v
+                                    found = True
+                                    break
+                    if found:
+                        break
+        # sga fallback: 판관비 단일 계정 없을 때 판매비 + 관리비 합산
+        if metrics.get("sga") is None:
+            selling = metrics.pop("_sga_selling", None)
+            admin   = metrics.pop("_sga_admin",   None)
+            if selling is not None or admin is not None:
+                metrics["sga"] = (selling or 0) + (admin or 0)
+        else:
+            metrics.pop("_sga_selling", None)
+            metrics.pop("_sga_admin",   None)
+
+        year_data[year] = metrics
+
+        # 원시 데이터 (구분별 전체 계정)
+        # CIS = 포괄손익계산서 — 삼성전자 등 대기업이 IS 대신 사용
+        raw_by_year[year] = {
+            "IS": [r for r in rows_all if r.get("sj_div") in ("IS", "CIS")],
+            "BS": [r for r in rows_all if r.get("sj_div") == "BS"],
+            "CF": [r for r in rows_all if r.get("sj_div") == "CF"],
+        }
+        time.sleep(0.3)
+
+    valid_years = sorted(year_data.keys())
+
+    if not valid_years:
+        return {k: pd.DataFrame() for k in
+                ["year_data", "raw_by_year", "Metrics Raw"]}
+
+    metrics_df = pd.DataFrame(year_data).T
+    metrics_df.index.name = "year"
+
+    return {
+        "year_data":   year_data,
+        "raw_by_year": raw_by_year,
+        "valid_years": valid_years,
+        "Metrics Raw": metrics_df,
+        "_currency":   "KRW",
+    }
