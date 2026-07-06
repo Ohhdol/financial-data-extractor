@@ -1,0 +1,62 @@
+name: Build Executables
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build Windows exe
+        run: |
+          pyinstaller --onefile --windowed --name "FinancialDataExtractor" `
+            --add-data "modules/sap_kb.yaml;modules" `
+            main.py
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FinancialDataExtractor-Windows
+          path: dist/FinancialDataExtractor.exe
+
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build macOS app
+        run: |
+          pyinstaller --onedir --windowed --name "FinancialDataExtractor" \
+            --add-data "modules/sap_kb.yaml:modules" \
+            main.py
+
+      - name: Zip macOS app
+        run: |
+          cd dist
+          zip -r FinancialDataExtractor-Mac.zip FinancialDataExtractor.app
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FinancialDataExtractor-Mac
+          path: dist/FinancialDataExtractor-Mac.zip
