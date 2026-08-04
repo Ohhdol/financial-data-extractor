@@ -45,3 +45,27 @@ def test_app_prefills_dart_key_from_config(monkeypatch, tmp_path):
         assert app.dart_key_var.get() == "prefilled-key-999"
     finally:
         app.destroy()
+
+
+def test_run_persists_dart_key_to_config(monkeypatch, tmp_path):
+    main = _reload_main_with_config_path(monkeypatch, tmp_path)
+
+    def fake_fetch_corp_list(key, log):
+        return {"삼성전자": "00126380"}
+
+    def fake_search_company(corp_map, name):
+        return [("삼성전자", "00126380")]
+
+    def fake_extract_dart(api_key, corp_code, corp_name, sy, ey, log):
+        return {"year_data": {}, "valid_years": [], "raw_by_year": {}}
+
+    monkeypatch.setattr(main, "fetch_corp_list", fake_fetch_corp_list)
+    monkeypatch.setattr(main, "search_company", fake_search_company)
+    monkeypatch.setattr(main, "extract_dart", fake_extract_dart)
+
+    app = main.App()
+    try:
+        app._run("삼성전자", "K", "test-key-777", 2023, 2024, str(tmp_path / "out"))
+        assert main._load_config().get("dart_api_key") == "test-key-777"
+    finally:
+        app.destroy()

@@ -644,6 +644,7 @@ class App(tk.Tk):
         # ── 데이터 수집 ─────────────────────────────────────────
         if region == "K":
             self._log("DART 기업 코드 목록 로드 중...", "ok")
+            _save_config({"dart_api_key": dart_key})
             self.after(0, lambda: self._prog(5, "DART 기업 목록 로드 중..."))
 
             if self._dart_corp_map is None:
