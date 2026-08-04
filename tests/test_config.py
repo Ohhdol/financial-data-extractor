@@ -35,3 +35,13 @@ def test_save_config_merges_does_not_clobber_existing_keys(monkeypatch, tmp_path
     result = main._load_config()
     assert result["dart_api_key"] == "abc123"
     assert result["save_path"] == "/tmp/out"
+
+
+def test_app_prefills_dart_key_from_config(monkeypatch, tmp_path):
+    main = _reload_main_with_config_path(monkeypatch, tmp_path)
+    main._save_config({"dart_api_key": "prefilled-key-999"})
+    app = main.App()
+    try:
+        assert app.dart_key_var.get() == "prefilled-key-999"
+    finally:
+        app.destroy()
