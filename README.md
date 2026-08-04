@@ -1,6 +1,6 @@
 # SAP Financial Data Extractor
 
-A GUI tool that pulls multi-year financial statements from DART, SEC EDGAR, and Yahoo Finance, then exports them as IB-style Excel workbooks — with an optional SAP Value Proposition sheet for presales use.
+A GUI tool that pulls multi-year financial statements from DART and SEC EDGAR, then exports them as IB-style Excel workbooks — with an optional SAP Value Proposition sheet for presales use.
 
 ![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
 
@@ -35,7 +35,6 @@ First run: automatically creates a virtual environment and installs dependencies
 |---|---|---|
 | Korea (국내) | [DART OpenAPI](https://opendart.fss.or.kr) | Requires free API key. Uses consolidated (CFS) statements, falls back to standalone (OFS). |
 | United States | SEC EDGAR (XBRL) | Ticker-based lookup of 10-K filings. US GAAP. |
-| International | Yahoo Finance | Last 4 fiscal years only. Operating income uses Yahoo's normalized value — may differ from IFRS/GAAP filings. |
 
 ### Getting a DART API Key
 
@@ -118,7 +117,6 @@ Changes take effect on next app launch.
 └── modules/
     ├── dart_client.py         # DART OpenAPI extractor
     ├── edgar_client.py        # SEC EDGAR XBRL extractor
-    ├── yahoo_client.py        # Yahoo Finance extractor
     ├── excel_builder.py       # IB-style Excel workbook builder
     ├── financial_metrics.py   # KPI calculation logic
     ├── comparable_analysis.py # Pain point analysis
@@ -131,8 +129,6 @@ Changes take effect on next app launch.
 
 | Item | Detail |
 |---|---|
-| Yahoo history | Last 4 fiscal years only — use DART or EDGAR for longer ranges |
-| Yahoo operating income | Normalized value; may differ from IFRS/GAAP disclosures (e.g. SAP SE FY2024: Yahoo €7.8B vs IFRS €4.7B) |
 | DART unlisted companies | Non-listed companies with no DART disclosure obligation cannot be queried |
 | EPS (international) | Shown in original currency per share — KRW conversion not applied |
 
