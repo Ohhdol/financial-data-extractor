@@ -1,6 +1,6 @@
 """
 Financial Data Extractor
-DART · SEC EDGAR · Yahoo Finance
+DART · SEC EDGAR
 """
 from __future__ import annotations
 
@@ -61,7 +61,6 @@ if not getattr(sys, 'frozen', False):
 import pandas as pd
 from modules.dart_client   import fetch_corp_list, search_company, extract_dart
 from modules.edgar_client  import extract_edgar
-from modules.yahoo_client  import extract_yahoo
 from modules.excel_builder import build_excel
 
 
@@ -318,7 +317,7 @@ class App(tk.Tk):
         hdr.pack(fill="x")
         tk.Label(hdr, text="Financial Data Extractor",
                  bg=HEADER_BG, fg=TEXT, font=FONT_TITLE).pack(side="left", padx=20)
-        tk.Label(hdr, text="DART · EDGAR · Yahoo Finance",
+        tk.Label(hdr, text="DART · EDGAR",
                  bg=HEADER_BG, fg=TEXT_MUTED, font=FONT_SM).pack(side="right", padx=20)
 
         # TTK progress bar dark style
@@ -354,8 +353,7 @@ class App(tk.Tk):
         self._region_frame.pack(fill="x")
         self.region_var = tk.StringVar(value="U")
         for val, txt in [("K", "국내  (DART)"),
-                          ("U", "미국  (SEC EDGAR)"),
-                          ("F", "기타  (Yahoo Finance)")]:
+                          ("U", "미국  (SEC EDGAR)")]:
             tk.Radiobutton(
                 self._region_frame, text=txt, variable=self.region_var,
                 value=val, bg=BG, font=FONT_SM, fg=TEXT,
@@ -711,20 +709,6 @@ class App(tk.Tk):
             currency     = edgar_data.get("_currency", "USD")
             year_data    = edgar_data.get("year_data", {})
             valid_years  = edgar_data.get("valid_years", [])
-
-        else:  # Yahoo Finance
-            self.after(0, lambda: self._prog(10, f"[{name}] Yahoo Finance 조회 중..."))
-            try:
-                yf_data = extract_yahoo(name, start_year, end_year, self._log)
-            except Exception as e:
-                self._log(f"❌ Yahoo 추출 실패: {e}", "err")
-                return
-
-            company_name = yf_data.get("_company_name", name)
-            currency     = yf_data.get("_currency", "USD")
-            year_data    = yf_data.get("year_data", {})
-            valid_years  = yf_data.get("valid_years",
-                           sorted(year_data.keys()) if year_data else [])
 
         if not valid_years or not year_data:
             self._log("❌ 유효한 데이터가 없습니다. 기업명/티커와 연도를 확인하세요.", "err")
