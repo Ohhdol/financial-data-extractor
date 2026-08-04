@@ -43,6 +43,8 @@ First run: automatically creates a virtual environment and installs dependencies
 2. Go to **인증키 신청/관리 → 오픈API 이용현황**
 3. Copy your key and paste it into the app on first use
 
+Once entered, your key is saved locally to `~/.financial_extractor.json` and auto-fills on future launches — you won't need to paste it again unless you clear that file.
+
 ---
 
 ## Output
