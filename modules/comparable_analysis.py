@@ -294,7 +294,7 @@ def _build_governing_message(
     lines.append("")
     lines.append("=" * 70)
     lines.append("  본 분석은 SAP Financial Data Extractor로 자동 생성되었습니다.")
-    lines.append(f"  데이터 출처: DART (국내), SEC EDGAR (미국), Yahoo Finance (기타)")
+    lines.append(f"  데이터 출처: DART (국내), SEC EDGAR (미국)")
     lines.append("=" * 70)
 
     return "\n".join(lines)

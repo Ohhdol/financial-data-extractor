@@ -1,6 +1,6 @@
 # SAP Financial Data Extractor
 
-GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)**, **기타 해외(Yahoo Finance)** 기업의 연간 재무제표를 IB 스타일 엑셀 파일로 저장합니다. SAP Presales용 분석 시트(SAP Value Proposition) 포함.
+GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)** 기업의 연간 재무제표를 IB 스타일 엑셀 파일로 저장합니다. SAP Presales용 분석 시트(SAP Value Proposition) 포함.
 
 ---
 
@@ -22,9 +22,9 @@ GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)*
 
 | 항목 | 설명 |
 |---|---|
-| 기업 구분 | 국내 (DART) / 미국 (SEC EDGAR) / 기타 (Yahoo Finance) |
+| 기업 구분 | 국내 (DART) / 미국 (SEC EDGAR) |
 | DART API 키 | 국내 기업 선택 시 필요. [DART OpenAPI](https://opendart.fss.or.kr) 에서 발급 |
-| 기업명 또는 티커 | 국내: 한글 회사명, 해외: Yahoo Finance 티커 (예: `AAPL`, `SAP`, `MSFT`) |
+| 기업명 또는 티커 | 국내: 한글 회사명, 미국: 주식 티커 (예: `AAPL`, `SAP`, `MSFT`) |
 | 분석 기간 | 시작 연도 / 종료 연도 (예: 2020 ~ 2025) |
 | 저장 경로 | 기본값: 스크립트 폴더 내 `Financial_Output/` |
 | SAP Value Proposition | 체크 시 SAP 솔루션 분석 시트를 함께 생성 |
@@ -63,13 +63,6 @@ GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)*
 ### 미국 (SEC EDGAR)
 - SEC EDGAR XBRL 데이터 사용
 - US GAAP 기준
-
-### 기타 해외 (Yahoo Finance)
-- **최근 4개 회계연도까지만 제공** — 시작 연도를 더 이전으로 설정해도 데이터는 최근 4년분
-- 원본 통화 자동 감지 (`financialCurrency` 기준, ADR 종목도 EUR/JPY 등 재무제표 통화 적용)
-- 영업이익은 Yahoo Finance의 normalized 값으로, **IFRS/GAAP 공시값과 상이할 수 있음**
-  - 예: SAP SE FY2024 — Yahoo: €7.8B / IFRS 공시: €4.7B (구조조정비 처리 차이)
-- 재고·매입채무 등 일부 세부 항목은 미제공
 
 ---
 
@@ -143,7 +136,6 @@ Combined/
 ├── modules/
 │   ├── dart_client.py              # DART OpenAPI 추출
 │   ├── edgar_client.py             # SEC EDGAR XBRL 추출
-│   ├── yahoo_client.py             # Yahoo Finance 추출
 │   ├── excel_builder.py            # Excel 빌더 (IB 스타일)
 │   ├── financial_metrics.py        # 지표 계산 로직
 │   ├── comparable_analysis.py      # 비교 분석
@@ -157,7 +149,5 @@ Combined/
 
 | 항목 | 내용 |
 |---|---|
-| Yahoo 제공 기간 | 최근 4개 회계연도 고정. 더 긴 기간은 DART/EDGAR 사용 |
-| Yahoo 영업이익 | Normalized 값 — 구조조정·일회성 비용 반영 방식이 IFRS와 다를 수 있음 |
 | DART 비상장사 | DART에 공시 의무가 없는 비상장 소규모 법인은 조회 불가 |
 | EPS (해외) | 원본 통화 주당 기준 표시. KRW 환산값은 별도 계산 필요 |
