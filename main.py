@@ -371,7 +371,7 @@ class App(tk.Tk):
                  bg=BG, font=FONT_SM, fg=TEXT_MUTED).pack(anchor="w", pady=(10, 2))
         dart_input_f = tk.Frame(self._dart_frame, bg=BG)
         dart_input_f.pack(fill="x")
-        self.dart_key_var = tk.StringVar()
+        self.dart_key_var = tk.StringVar(value=self._cfg.get("dart_api_key", ""))
         self._dart_entry = tk.Entry(
             dart_input_f, textvariable=self.dart_key_var,
             font=FONT, bg=INPUT_BG, fg=TEXT, insertbackground=TEXT,
