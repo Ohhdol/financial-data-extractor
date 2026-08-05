@@ -1515,7 +1515,10 @@ def build_excel(
         for yr, period_label in zip(valid_years, period_labels):
             val = metrics_df.loc[metric_name].get(yr)
             if val is not None and not pd.isna(val):
-                metrics_values[period_label][metric_name] = float(val)
+                val = float(val)
+                if fmt == "krw":
+                    val = val / UNIT_DIVISOR
+                metrics_values[period_label][metric_name] = val
 
     write_period_sheet(ws_m, "Financial Metrics", company, period_labels,
                         metrics_row_defs, metrics_values, extracted_at)
