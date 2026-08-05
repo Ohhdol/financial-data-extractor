@@ -7,7 +7,6 @@ IB-Style Excel Builder
 from __future__ import annotations
 
 import os
-import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -16,7 +15,6 @@ from typing import Optional
 import pandas as pd
 import yaml
 from openpyxl import Workbook
-from modules.dart_client import DART_ACCOUNT_MAP, _match as _dart_match
 from openpyxl.styles import (
     Alignment, Border, Font, PatternFill, Side
 )
@@ -374,105 +372,6 @@ def _freeze_panes(ws, has_formula_col: bool):
 
 
 # ─────────────────────────────────────────────────────────────────
-# IS / BS / CF 시트 작성
-# ─────────────────────────────────────────────────────────────────
-
-def _write_statement_sheet(
-    ws,
-    layout: list,
-    year_data: dict[int, dict],       # {year: {key: value (원화)}}
-    valid_years: list[int],
-    title: str,
-    company: str,
-    currency: str,
-    extracted_at: str,
-    fcf_by_year: dict[int, Optional[float]] = None,
-) -> dict[str, int]:
-    """
-    시트 작성. 반환: {key: excel_row} (Metrics 수식 참조용)
-    """
-    _write_sheet_header(ws, title, company, currency, valid_years,
-                        has_formula_col=False, extracted_at=extracted_at)
-    _col_widths(ws, False, len(valid_years))
-    _freeze_panes(ws, False)
-
-    data_col_start = LABEL_COL + 1
-    key_to_row: dict[str, int] = {}
-    r = DATA_START
-
-    for (key, label, row_type) in layout:
-        _row_height(ws, r, 14 if row_type != "blank" else 6)
-
-        if row_type == "blank":
-            r += 1
-            continue
-
-        if row_type == "section":
-            _s(ws, r, LABEL_COL, label,
-               font=F_SECT, fill=FILL_NAVY_MID, align=AL, border=B_SECT)
-            for j in range(len(valid_years)):
-                _s(ws, r, data_col_start + j,
-                   fill=FILL_NAVY_MID, border=B_SECT)
-            r += 1
-            continue
-
-        # 데이터 행
-        if key:
-            key_to_row[key] = r
-
-        fill = FILL_TOTAL if row_type == "total" else \
-               FILL_SUBTOTAL if row_type == "subtotal" else \
-               (FILL_STRIPE if r % 2 == 0 else FILL_WHITE)
-        label_font = F_TOTAL if row_type in ("total", "subtotal") else \
-                     F_LABEL_IND if row_type == "indent" else F_LABEL
-        border = B_TOTAL if row_type == "total" else \
-                 B_SECT  if row_type == "subtotal" else B_ROW
-
-        # 들여쓰기
-        align = AL2 if row_type == "indent" else AL
-
-        _s(ws, r, LABEL_COL, label,
-           font=label_font, fill=fill, border=border, align=align)
-
-        for j, yr in enumerate(valid_years):
-            col = data_col_start + j
-            val: Optional[float] = None
-
-            if key == "__fcf__":
-                val = (fcf_by_year or {}).get(yr)
-            elif key == "gross_profit":
-                # Use directly-reported gross profit if available; else compute
-                raw = year_data.get(yr, {}).get("gross_profit")
-                if raw is not None:
-                    val = raw / UNIT_DIVISOR
-                else:
-                    rev_raw  = year_data.get(yr, {}).get("revenue")
-                    cogs_raw = year_data.get(yr, {}).get("cogs")
-                    if rev_raw is not None and cogs_raw is not None:
-                        val = (rev_raw - cogs_raw) / UNIT_DIVISOR
-            elif key:
-                raw = year_data.get(yr, {}).get(key)
-                if raw is not None:
-                    # EPS는 이미 per-share 단위 — UNIT_DIVISOR 나누지 않음
-                    val = raw if key in PER_SHARE_KEYS else raw / UNIT_DIVISOR
-
-            num_font = F_TOTAL if row_type in ("total", "subtotal") else \
-                       (F_NUM_NEG if (val is not None and val < 0) else F_NUM)
-
-            if val is None:
-                _s(ws, r, col, "–", font=F_SMALL, fill=fill,
-                   border=border, align=AC)
-            else:
-                num_fmt = FMT_EPS if key in PER_SHARE_KEYS else FMT_KRW
-                _s(ws, r, col, val, font=num_font, fill=fill,
-                   border=border, align=AR, fmt=num_fmt)
-
-        r += 1
-
-    return key_to_row
-
-
-# ─────────────────────────────────────────────────────────────────
 # Generic period-table writer
 # ─────────────────────────────────────────────────────────────────
 
@@ -557,371 +456,6 @@ def write_period_sheet(
     if has_snapshot:
         ws.column_dimensions[get_column_letter(snap_col)].width = 20
     ws.freeze_panes = ws.cell(row=3, column=2)
-
-
-# ─────────────────────────────────────────────────────────────────
-# DART: 한국어 계정명 → 표준 키 매핑 (Metrics 수식 참조용)
-# ─────────────────────────────────────────────────────────────────
-
-def _dart_map_std_keys(raw_key_row: dict[str, int]) -> dict[str, int | tuple]:
-    """
-    DART 원시 시트의 {계정명: 행번호}를 {표준키: 행번호}로 변환.
-    후보 우선순위대로 순회하여 짧은 후보("수익" 2자)가 긴 이름에 잘못 매칭되지 않도록
-    길이 3자 미만인 후보는 완전일치일 때만 사용.
-
-    sga 특수 처리: '판매비와관리비' 단일 계정이 없고 '판매비' + '관리비'가 별도 존재하면
-    result["sga"] = (판매비_행, 관리비_행) 튜플로 저장 → 수식에서 합산.
-    """
-    result: dict[str, int | tuple] = {}
-    for std_key, candidates in DART_ACCOUNT_MAP.items():
-        if std_key.startswith("_"):   # _sga_selling 등 내부 키 스킵
-            continue
-        for cand in candidates:
-            c = cand.replace(" ", "")
-            for acct_nm, row_n in raw_key_row.items():
-                nm = acct_nm.strip().replace(" ", "").replace(" ", "")
-                if c == nm or (len(c) >= 3 and c in nm):
-                    result[std_key] = row_n
-                    break
-            if std_key in result:
-                break
-
-    # sga fallback: 단일 계정 매핑 실패 시 판매비 + 관리비 행 튜플로 저장
-    if "sga" not in result:
-        selling_row = admin_row = None
-        for acct_nm, row_n in raw_key_row.items():
-            nm = acct_nm.strip().replace(" ", "").replace(" ", "")
-            if nm == "판매비":
-                selling_row = row_n
-            elif nm == "관리비":
-                admin_row = row_n
-        if selling_row or admin_row:
-            result["sga"] = (selling_row, admin_row)
-
-    return result
-
-
-# ─────────────────────────────────────────────────────────────────
-# DART 원시 시트 (전체 계정, API가 반환한 그대로)
-# ─────────────────────────────────────────────────────────────────
-
-_LOSS_SUFFIX_RE = re.compile(r'\(손실\)$|\(손익\)$|\(이익\)$')
-
-def _norm_acct_name(nm: str) -> str:
-    """연도별 명칭 변동 통합.
-
-    1. '(손실)' 등 K-IFRS suffix 제거
-    2. 내부 공백 정규화: '계속영업 당기순이익' == '계속영업당기순이익'
-    3. NBSP(\\xa0) 제거
-    """
-    nm = nm.strip().replace("\xa0", " ")
-    nm = _LOSS_SUFFIX_RE.sub('', nm).strip()
-    # 공백 정규화: 연속 공백 → 단일 공백 (표시는 원본 유지, 비교용 키는 별도)
-    return nm
-
-
-def _check_attribution_balance(
-    yr_map: dict,
-    stmt_key: str,
-    valid_years: list,
-    company: str,
-    log,
-) -> None:
-    """IS: 지배+비지배귀속 == 당기순이익; BS: 지배자본+비지배자본 == 자본총계."""
-    if stmt_key not in ("IS", "BS") or log is None:
-        return
-
-    TOLERANCE = 1.0  # 백만원
-
-    def _norm(s: str) -> str:
-        return s.replace(" ", "").replace("\xa0", "")
-
-    def _find(d: dict, raw_labels: set) -> Optional[float]:
-        norm_labels = {_norm(l) for l in raw_labels}
-        for k, v in d.items():
-            if _norm(k) in norm_labels and v is not None:
-                return v
-        return None
-
-    if stmt_key == "IS":
-        # yr_map 키가 _norm_acct_name() 적용 후이므로 '(손실)' suffix 없이 검색
-        total_labels  = {"당기순이익", "연결당기순이익"}
-        parent_labels = {"지배기업소유주지분", "지배기업 소유주 귀속 당기순이익",
-                         "지배기업의소유주귀속당기순이익"}
-        nci_labels    = {"비지배지분"}
-        check_name    = "당기순이익 귀속"
-    else:  # BS
-        total_labels  = {"자본총계", "자본 총계"}
-        parent_labels = {"지배기업소유주지분", "지배기업 소유주 귀속 자본 합계",
-                         "지배기업소유주지분의자본합계", "지배기업소유주에귀속되는자본"}
-        nci_labels    = {"비지배지분"}
-        check_name    = "자본 귀속"
-
-    for yr in valid_years:
-        d = yr_map.get(yr, {})
-        parent = _find(d, parent_labels)
-        nci    = _find(d, nci_labels)
-        total  = _find(d, total_labels)
-        if parent is None or nci is None or total is None:
-            continue
-        diff = abs((parent + nci) - total)
-        if diff > TOLERANCE:
-            log(f"    ⚠  [{company}] {yr}년 {check_name} 불일치: "
-                f"지배({parent:,.0f}) + 비지배({nci:,.0f}) = {parent+nci:,.0f} "
-                f"≠ 합계({total:,.0f})  (차이 {diff:,.0f}백만원)")
-
-
-def _write_dart_raw_sheet(
-    ws,
-    raw_by_year: dict[int, dict[str, list]],
-    stmt_key: str,        # "IS" | "BS" | "CF"
-    title: str,
-    company: str,
-    valid_years: list[int],
-    extracted_at: str,
-    log=None,
-) -> dict[str, int]:
-    """DART 원시 데이터를 IB-style로 표시.
-
-    연도별로 계정명이 바뀌는 경우(예: 영업활동으로인한현금흐름 → 영업활동현금흐름)
-    DART_ACCOUNT_MAP의 alias 관계를 이용해 같은 행으로 병합한다.
-    """
-    # ── Step 1: 연도별 계정명→값 딕셔너리 ──────────────────────────
-    # 계정명은 _norm_acct_name()으로 정규화 (손실 suffix 제거) 후 키로 사용.
-    # 공백 제거 키(_ws)로 같은 연도 내 중복 감지: '계속영업 당기순이익' == '계속영업당기순이익'
-    yr_map: dict[int, dict[str, Optional[float]]] = {}
-    for yr in valid_years:
-        d: dict[str, Optional[float]] = {}
-        ws_seen: dict[str, str] = {}  # space-stripped → first full nm
-        rows = raw_by_year.get(yr, {}).get(stmt_key, [])
-        for row in rows:
-            nm_raw = row.get("account_nm", "").strip()
-            nm = _norm_acct_name(nm_raw)
-            nm_ws = nm.replace(" ", "").replace("\xa0", "")
-            raw_val = str(row.get("thstrm_amount", "") or "").replace(",", "").strip()
-            if nm and raw_val and raw_val not in ("-", "—", ""):
-                try:
-                    # Use the first-seen display name for this ws-key
-                    canonical = ws_seen.setdefault(nm_ws, nm)
-                    if canonical not in d:
-                        d[canonical] = float(raw_val) / 1_000_000
-                except ValueError:
-                    pass
-        yr_map[yr] = d
-
-    _check_attribution_balance(yr_map, stmt_key, valid_years, company, log)
-
-    # ── Step 2: 전체 계정명 수집 (등장 순서 유지, 공백 정규화로 중복 제거) ──
-    seen_order: dict[str, None] = {}   # canonical nm → None
-    seen_ws: dict[str, str] = {}       # space-stripped → canonical nm
-    for yr in valid_years:
-        for row in raw_by_year.get(yr, {}).get(stmt_key, []):
-            nm = _norm_acct_name(row.get("account_nm", "").strip())
-            nm_ws = nm.replace(" ", "").replace("\xa0", "")
-            if nm:
-                canonical = seen_ws.setdefault(nm_ws, nm)
-                seen_order[canonical] = None
-    all_names = list(seen_order.keys())
-
-    # ── Step 3: 계정명 그룹화 (연도간 rename 통합) ──────────────────
-    #
-    # 두 가지 rename 패턴을 모두 처리한다:
-    #
-    # [A] DART_ACCOUNT_MAP 매핑 계정: 같은 표준 키(std_key)에 속하는 이름들을
-    #     하나의 행으로 병합. "coexist" 판정은 두 이름이 같은 연도에 모두 실제 값을
-    #     가질 때만 True — 한쪽이 빈값이면 rename으로 간주해 병합한다.
-    #     진짜 parent-child (재고자산/원재료 등)는 같은 연도에 둘 다 값이 있으므로
-    #     여전히 별도 행으로 유지된다.
-    #
-    # [B] 비매핑 계정(DART_ACCOUNT_MAP에 없는 이름): 연도별로 각 이름이 등장하는
-    #     연도 집합을 비교해 서로 겹치지 않으면서 이름이 충분히 유사하면 같은 행으로
-    #     병합한다 (예: '리스부채의 원금 상환' → '리스부채의 상환').
-    #
-    # 결과: display_list = [(표시명, [모든 alias], [공존 fallback]), ...]
-
-    _CASH_EXCLUDE = ("기말", "기초", "기말의", "기초의")
-
-    # names that have actual values in yr_map (blank-amount rows are not stored)
-    def _has_val_in_year(nm: str, yr_data: dict) -> bool:
-        ws = nm.replace(" ", "").replace("\xa0", "")
-        for k, v in yr_data.items():
-            if k.replace(" ", "").replace("\xa0", "") == ws:
-                return v is not None
-        return False
-
-    def _coexist_any_year(nm1: str, nm2: str) -> bool:
-        """두 이름이 같은 연도에 모두 실제 값을 가지면 True (parent-child 관계)."""
-        for yr_data in yr_map.values():
-            if _has_val_in_year(nm1, yr_data) and _has_val_in_year(nm2, yr_data):
-                return True
-        return False
-
-    def _active_years(nm: str) -> set:
-        """이름이 실제 값을 가지는 연도 집합."""
-        return {yr for yr, yr_data in yr_map.items() if _has_val_in_year(nm, yr_data)}
-
-    def _name_similarity(a: str, b: str) -> float:
-        """두 계정명의 문자 유사도 (공백 제거 후 공통 문자 비율)."""
-        a_ws = a.replace(" ", "").replace("\xa0", "")
-        b_ws = b.replace(" ", "").replace("\xa0", "")
-        if not a_ws or not b_ws:
-            return 0.0
-        # Longest common substring length / max length
-        la, lb = len(a_ws), len(b_ws)
-        # Use simple overlap: chars in common / max length
-        common = sum(1 for c in set(a_ws) if c in b_ws)
-        # Also weight by shared prefix length
-        prefix = 0
-        for ca, cb in zip(a_ws, b_ws):
-            if ca == cb:
-                prefix += 1
-            else:
-                break
-        return (common / max(la, lb)) * 0.5 + (prefix / max(la, lb)) * 0.5
-
-    # [A] Map-based grouping
-    nm_to_std: dict[str, str] = {}
-    for nm in all_names:
-        for std_key, candidates in DART_ACCOUNT_MAP.items():
-            if std_key.startswith("_"):
-                continue
-            excl = _CASH_EXCLUDE if std_key == "cash" else ()
-            if _dart_match(nm, candidates, exclude_prefixes=excl):
-                nm_to_std[nm] = std_key
-                break
-
-    std_group: dict[str, tuple[str, list[str]]] = {}
-    merged_nms: set[str] = set()
-    coexist_siblings: dict[str, list[str]] = {}
-
-    for nm in all_names:
-        std_key = nm_to_std.get(nm)
-        if not std_key:
-            continue
-        if std_key not in std_group:
-            std_group[std_key] = (nm, [nm])
-            merged_nms.add(nm)
-        else:
-            existing_aliases = std_group[std_key][1]
-            if nm not in existing_aliases:
-                if not any(_coexist_any_year(nm, ex) for ex in existing_aliases):
-                    existing_aliases.append(nm)
-                    merged_nms.add(nm)
-                else:
-                    # Genuine coexistence (parent-child) — keep as sibling fallback
-                    # so years where only the sibling has a value are still filled
-                    coexist_siblings.setdefault(std_key, []).append(nm)
-
-    # [B] Similarity-based grouping for unmapped names
-    # A name is a rename candidate for another if:
-    #   1. Neither is in DART_ACCOUNT_MAP
-    #   2. Their active-year sets don't overlap (they took turns)
-    #   3. Name similarity >= 0.55 (catches '리스부채의 원금 상환' / '리스부채의 상환')
-    #   4. Neither has values simultaneously with the other in any year
-    unmapped = [nm for nm in all_names if nm not in nm_to_std]
-    sim_group: dict[str, list[str]] = {}   # representative → [all aliases]
-    sim_repr:  dict[str, str] = {}         # nm → representative
-
-    SIMILARITY_THRESHOLD = 0.55
-
-    for nm in unmapped:
-        if nm in sim_repr:
-            continue
-        sim_group[nm] = [nm]
-        sim_repr[nm] = nm
-
-    for i, nm_a in enumerate(unmapped):
-        if sim_repr.get(nm_a) != nm_a:
-            continue  # already merged into another group
-        yrs_a = _active_years(nm_a)
-        for nm_b in unmapped[i + 1:]:
-            if sim_repr.get(nm_b) != nm_b:
-                continue
-            if _coexist_any_year(nm_a, nm_b):
-                continue  # genuine coexistence — keep separate
-            yrs_b = _active_years(nm_b)
-            if yrs_a & yrs_b:
-                continue  # overlap in active years — not a simple rename
-            sim = _name_similarity(nm_a, nm_b)
-            if sim >= SIMILARITY_THRESHOLD:
-                # Merge nm_b into nm_a's group
-                sim_group[nm_a].append(nm_b)
-                sim_repr[nm_b] = nm_a
-                yrs_a = yrs_a | yrs_b  # extend active years for further matching
-
-    # Build display_list preserving original appearance order
-    display_list: list[tuple[str, list[str], list[str]]] = []
-    used_stds: set[str] = set()
-    used_sims: set[str] = set()  # sim-group representatives already emitted
-
-    for nm in all_names:
-        std_key = nm_to_std.get(nm)
-        if std_key and nm in merged_nms:
-            if std_key not in used_stds:
-                used_stds.add(std_key)
-                label, aliases = std_group[std_key]
-                fallbacks = coexist_siblings.get(std_key, [])
-                display_list.append((label, aliases, fallbacks))
-            # else: already emitted for this std_key
-        elif not std_key:
-            repr_nm = sim_repr.get(nm, nm)
-            if repr_nm not in used_sims:
-                used_sims.add(repr_nm)
-                aliases = sim_group.get(repr_nm, [nm])
-                display_list.append((repr_nm, aliases, []))
-            # else: already emitted as part of a sim group
-        # else: std_key exists but nm not in merged_nms → already emitted
-
-    # ── Step 4: 시트 작성 ───────────────────────────────────────────
-    _write_sheet_header(ws, title, company, "KRW", valid_years,
-                        has_formula_col=False, extracted_at=extracted_at)
-    _col_widths(ws, False, len(valid_years))
-    _freeze_panes(ws, False)
-
-    TOTAL_KW = ["총계", "합계", "총액", "이익", "손실", "활동현금흐름", "기말현금", "기말의 현금"]
-
-    key_to_row: dict[str, int] = {}
-    r = DATA_START
-    for display_nm, aliases, fallbacks in display_list:
-        _row_height(ws, r, 14)
-
-        is_total = any(kw in display_nm for kw in TOTAL_KW)
-        fill       = FILL_TOTAL if is_total else (FILL_STRIPE if r % 2 == 0 else FILL_WHITE)
-        font_label = F_TOTAL   if is_total else F_LABEL
-        border     = B_TOTAL   if is_total else B_ROW
-
-        _s(ws, r, LABEL_COL, display_nm,
-           font=font_label, fill=fill, border=border, align=AL)
-        key_to_row[display_nm] = r
-
-        for j, yr in enumerate(valid_years):
-            col = LABEL_COL + 1 + j
-            # alias 중 어느 것이든 값이 있으면 사용 (공백 정규화 포함)
-            val = None
-            yr_data = yr_map[yr]
-            # Try primary aliases first, then coexist fallbacks
-            for alias in aliases + fallbacks:
-                val = yr_data.get(alias)
-                if val is not None:
-                    break
-                # yr_map은 canonical(공백 정규화된) 키로 저장 — alias 공백 제거 후 재탐색
-                alias_ws = alias.replace(" ", "").replace("\xa0", "")
-                for k, v in yr_data.items():
-                    if k.replace(" ", "").replace("\xa0", "") == alias_ws:
-                        val = v
-                        break
-                if val is not None:
-                    break
-            if val is None:
-                _s(ws, r, col, "–", font=F_SMALL, fill=fill,
-                   border=border, align=AC)
-            else:
-                fnt = F_TOTAL if is_total else (F_NUM_NEG if val < 0 else F_NUM)
-                _s(ws, r, col, val, font=fnt, fill=fill,
-                   border=border, align=AR, fmt=FMT_KRW)
-        r += 1
-
-    return key_to_row
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -2308,6 +1842,53 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
     ws.column_dimensions["B"].width = 52   # 경고 텍스트가 충분히 표시되도록
 
 
+def _write_canonical_statement(ws, layout, year_data, valid_years, title,
+                                company, extracted_at, fcf_by_year=None):
+    """Adapts year_data (int-year keys, raw KRW values) + a fixed *_LAYOUT
+    into write_period_sheet's opaque period_labels/values/row_defs shape.
+
+    Returns {key: excel_row} — still needed by _write_metrics_sheet's
+    cell-reference formulas until Task 4 rewires Financial Metrics onto
+    calc_metrics() literal values. Row numbers are deterministic from
+    row_defs order (write_period_sheet advances r by exactly 1 per
+    row_defs entry, starting at row 3), so this can be computed here
+    without changing write_period_sheet's return type.
+    """
+    period_labels = [f"FY{yr}" for yr in valid_years]
+    row_defs = []
+    values: dict[str, dict] = {label: {} for label in period_labels}
+    key_to_row: dict[str, int] = {}
+
+    for (key, label, row_type) in layout:
+        row_defs.append((key, label, row_type, "eps" if key in PER_SHARE_KEYS else "krw"))
+        if key:
+            key_to_row[key] = 2 + len(row_defs)
+        if not key or row_type in ("section", "blank"):
+            continue
+        for yr, period_label in zip(valid_years, period_labels):
+            if key == "__fcf__":
+                raw = (fcf_by_year or {}).get(yr)
+                values[period_label][key] = raw
+                continue
+            if key == "gross_profit":
+                raw = year_data.get(yr, {}).get("gross_profit")
+                if raw is None:
+                    rev = year_data.get(yr, {}).get("revenue")
+                    cogs = year_data.get(yr, {}).get("cogs")
+                    raw = (rev - cogs) if (rev is not None and cogs is not None) else None
+                else:
+                    raw = raw / UNIT_DIVISOR
+                    values[period_label][key] = raw
+                    continue
+            else:
+                raw = year_data.get(yr, {}).get(key)
+            if raw is not None:
+                values[period_label][key] = raw if key in PER_SHARE_KEYS else raw / UNIT_DIVISOR
+
+    write_period_sheet(ws, title, company, period_labels, row_defs, values, extracted_at)
+    return key_to_row
+
+
 # ─────────────────────────────────────────────────────────────────
 # Main entry point
 # ─────────────────────────────────────────────────────────────────
@@ -2351,54 +1932,25 @@ def build_excel(
     _write_cover(ws_cover, company, region, currency_original,
                  krw_rate, valid_years, extracted_at)
 
-    # ── IS / BS / CF ──
-    if raw_by_year_dart:
-        # DART: 원시 전체 계정 표시
-        log("  Excel: 손익계산서 (DART 전체 계정)...")
-        ws_is = wb.create_sheet("Income Statement")
-        is_key_row = _write_dart_raw_sheet(
-            ws_is, raw_by_year_dart, "IS",
-            "손익계산서 (Income Statement)",
-            company, valid_years, extracted_at, log=log)
+    # ── IS / BS / CF (unified canonical layout, both regions) ──
+    log("  Excel: 손익계산서...")
+    ws_is = wb.create_sheet("Income Statement")
+    is_key_row = _write_canonical_statement(
+        ws_is, IS_LAYOUT, year_data, valid_years,
+        "손익계산서 (Income Statement)", company, extracted_at)
 
-        log("  Excel: 재무상태표 (DART 전체 계정)...")
-        ws_bs = wb.create_sheet("Balance Sheet")
-        bs_key_row = _write_dart_raw_sheet(
-            ws_bs, raw_by_year_dart, "BS",
-            "재무상태표 (Balance Sheet)",
-            company, valid_years, extracted_at, log=log)
+    log("  Excel: 재무상태표...")
+    ws_bs = wb.create_sheet("Balance Sheet")
+    bs_key_row = _write_canonical_statement(
+        ws_bs, BS_LAYOUT, year_data, valid_years,
+        "재무상태표 (Balance Sheet)", company, extracted_at)
 
-        log("  Excel: 현금흐름표 (DART 전체 계정)...")
-        ws_cf = wb.create_sheet("Cash Flow")
-        cf_key_row = _write_dart_raw_sheet(
-            ws_cf, raw_by_year_dart, "CF",
-            "현금흐름표 (Cash Flow)",
-            company, valid_years, extracted_at, log=log)
-
-        # DART: 한국어 계정명 키 → 표준 키로 변환 (Metrics 수식 참조용)
-        is_key_row = _dart_map_std_keys(is_key_row)
-        bs_key_row = _dart_map_std_keys(bs_key_row)
-        cf_key_row = _dart_map_std_keys(cf_key_row)
-    else:
-        # EDGAR / Yahoo: 표준 레이아웃
-        log("  Excel: 손익계산서 (표준 레이아웃)...")
-        ws_is = wb.create_sheet("Income Statement")
-        is_key_row = _write_statement_sheet(
-            ws_is, IS_LAYOUT, year_data, valid_years,
-            "손익계산서 (Income Statement)", company, "KRW", extracted_at)
-
-        log("  Excel: 재무상태표 (표준 레이아웃)...")
-        ws_bs = wb.create_sheet("Balance Sheet")
-        bs_key_row = _write_statement_sheet(
-            ws_bs, BS_LAYOUT, year_data, valid_years,
-            "재무상태표 (Balance Sheet)", company, "KRW", extracted_at)
-
-        log("  Excel: 현금흐름표 (표준 레이아웃)...")
-        ws_cf = wb.create_sheet("Cash Flow")
-        cf_key_row = _write_statement_sheet(
-            ws_cf, CF_LAYOUT, year_data, valid_years,
-            "현금흐름표 (Cash Flow)", company, "KRW", extracted_at,
-            fcf_by_year=fcf_by_year)
+    log("  Excel: 현금흐름표...")
+    ws_cf = wb.create_sheet("Cash Flow")
+    cf_key_row = _write_canonical_statement(
+        ws_cf, CF_LAYOUT, year_data, valid_years,
+        "현금흐름표 (Cash Flow)", company, extracted_at,
+        fcf_by_year=fcf_by_year)
 
     # ── Financial Metrics ──
     log("  Excel: Financial Metrics (수식 포함)...")
