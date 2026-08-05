@@ -4,6 +4,7 @@ DART OpenAPI client — 국내기업 재무제표 전체 계정 추출
 from __future__ import annotations
 
 import io
+import random
 import time
 import zipfile
 import xml.etree.ElementTree as ET
@@ -272,6 +273,38 @@ def fetch_stock_codes(api_key: str, corp_codes: set[str],
         if code in corp_codes and stock:
             result[code] = stock
     return result
+
+
+def fetch_listed_corp_codes(api_key: str, log: Callable[[str], None]) -> list[tuple[str, str, str]]:
+    """Returns (name, corp_code, stock_code) for every DART entity with a
+    non-empty stock_code — i.e. actually listed on KOSPI/KOSDAQ, ~2,500 of
+    DART's 90,000+ total registered entities (ADR 0015). Note: common/preferred
+    share classes of the same company appear as separate entries here (e.g.
+    삼성전자 / 삼성전자우) — a known, accepted minor inefficiency, not a
+    correctness issue (ADR 0015)."""
+    log("DART 상장기업 목록 조회 중...")
+    r = requests.get(f"{BASE}/corpCode.xml", params={"crtfc_key": api_key}, timeout=60)
+    r.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        xml_data = z.read("CORPCODE.xml")
+    root = ET.fromstring(xml_data)
+    result = []
+    for item in root.findall("list"):
+        name = (item.findtext("corp_name") or "").strip()
+        code = (item.findtext("corp_code") or "").strip()
+        stock = (item.findtext("stock_code") or "").strip()
+        if name and code and stock:
+            result.append((name, code, stock))
+    log(f"  → 상장기업 {len(result):,}개")
+    return result
+
+
+def sample_listed_companies(listed: list[tuple[str, str, str]], n: int = 50,
+                             seed: Optional[int] = None) -> list[tuple[str, str, str]]:
+    rng = random.Random(seed)
+    if len(listed) <= n:
+        return list(listed)
+    return rng.sample(listed, n)
 
 
 def search_company(corp_map: dict[str, str], keyword: str) -> list[tuple[str, str]]:
