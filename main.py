@@ -711,7 +711,7 @@ class App(tk.Tk):
                 try:
                     self._dart_corp_map = fetch_corp_list(dart_key, self._log)
                 except Exception as e:
-                    self._log(f"❌ DART 목록 로드 실패: {e}", "err")
+                    self._log(f"❌ DART 목록 로드 실패: {type(e).__name__}", "err")
                     return
 
             self.after(0, lambda: self._prog(12, "기업 검색 중..."))
@@ -750,7 +750,12 @@ class App(tk.Tk):
                 stock_codes = fetch_stock_codes(dart_key, {corp_code}, self._log)
                 price_lookup_identifier = stock_codes.get(corp_code)
             except Exception as e:
-                self._log(f"⚠ 종목코드 조회 실패 (EV/EBITDA 생략): {e}", "warn")
+                # Report the exception type only, never str(e): DART calls go
+                # through requests + raise_for_status(), and an HTTPError's
+                # message embeds the full request URL — including the
+                # ?crtfc_key=<API key> query parameter — which would then be
+                # written into the GUI log pane verbatim.
+                self._log(f"⚠ 종목코드 조회 실패 (EV/EBITDA 생략): {type(e).__name__}", "warn")
                 price_lookup_identifier = None
 
             self.after(0, lambda: self._prog(20, f"[{company_name}] 재무제표 추출 중..."))
@@ -758,7 +763,7 @@ class App(tk.Tk):
                 dart_data = extract_dart(dart_key, corp_code, company_name,
                                          start_year, end_year, self._log)
             except Exception as e:
-                self._log(f"❌ DART 추출 실패: {e}", "err")
+                self._log(f"❌ DART 추출 실패: {type(e).__name__}", "err")
                 return
 
             year_data   = dart_data.get("year_data", {})
