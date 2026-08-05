@@ -254,6 +254,26 @@ def fetch_corp_list(api_key: str, log: Callable[[str], None]) -> dict[str, str]:
     return corp_map
 
 
+def fetch_stock_codes(api_key: str, corp_codes: set[str],
+                       log: Callable[[str], None]) -> dict[str, str]:
+    """Resolves KRX stock_code for a specific set of corp_codes — separate from
+    fetch_corp_list to avoid changing its existing dict[name, code] shape that
+    main.py/search_company already depend on."""
+    log("DART 상장종목코드 조회 중...")
+    r = requests.get(f"{BASE}/corpCode.xml", params={"crtfc_key": api_key}, timeout=60)
+    r.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        xml_data = z.read("CORPCODE.xml")
+    root = ET.fromstring(xml_data)
+    result: dict[str, str] = {}
+    for item in root.findall("list"):
+        code = (item.findtext("corp_code") or "").strip()
+        stock = (item.findtext("stock_code") or "").strip()
+        if code in corp_codes and stock:
+            result[code] = stock
+    return result
+
+
 def search_company(corp_map: dict[str, str], keyword: str) -> list[tuple[str, str]]:
     kw = keyword.strip()
     exact = [(n, c) for n, c in corp_map.items() if n == kw]
