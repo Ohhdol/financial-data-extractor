@@ -60,7 +60,6 @@ F_SMALL      = _F(9,  False, C_GREY_TEXT)
 AL = Alignment(horizontal="left",   vertical="center")
 AR = Alignment(horizontal="right",  vertical="center")
 AC = Alignment(horizontal="center", vertical="center")
-AW = Alignment(horizontal="left",   vertical="top", wrap_text=True)
 AL2 = Alignment(horizontal="left",  vertical="center", indent=2)  # 들여쓰기
 
 # ── 테두리 ────────────────────────────────────────────────────────
@@ -1374,7 +1373,6 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
 
     for i, (k, v) in enumerate(rows, 4):
         is_blank   = (k == "")
-        is_warn    = k.startswith("⚠")
         is_section = k == "시트 구성"
         is_header  = k.startswith("  ") or is_section
 
@@ -1389,7 +1387,7 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
             _s(ws, i, c, border=B_ROW)
 
     ws.column_dimensions["A"].width = 24
-    ws.column_dimensions["B"].width = 52   # 경고 텍스트가 충분히 표시되도록
+    ws.column_dimensions["B"].width = 52
 
 
 def _write_canonical_statement(ws, layout, year_data, valid_years, title,
