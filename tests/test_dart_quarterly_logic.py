@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from modules.dart_client import (
     generate_quarter_range, cumulative_reprt_code, prior_cumulative_quarter,
-    standalone_value, format_quarter_label,
+    standalone_value, format_quarter_label, STATEMENT_TYPE_FOR_KEY, needs_quarterly_subtraction,
 )
 
 
@@ -57,3 +57,22 @@ def test_standalone_value_missing_data_returns_none():
 def test_format_quarter_label():
     assert format_quarter_label(2024, 1) == "FY2024Q1"
     assert format_quarter_label(2023, 4) == "FY2023Q4"
+
+
+def test_statement_type_classification_matches_known_keys():
+    assert STATEMENT_TYPE_FOR_KEY["revenue"] == "IS"
+    assert STATEMENT_TYPE_FOR_KEY["total_assets"] == "BS"
+    assert STATEMENT_TYPE_FOR_KEY["operating_cashflow"] == "CF"
+    assert STATEMENT_TYPE_FOR_KEY["stockholders_equity"] == "BS"
+
+
+def test_needs_quarterly_subtraction_true_for_flow_accounts():
+    assert needs_quarterly_subtraction("revenue") is True       # IS
+    assert needs_quarterly_subtraction("operating_cashflow") is True  # CF
+    assert needs_quarterly_subtraction("dda") is True            # CF
+
+
+def test_needs_quarterly_subtraction_false_for_snapshot_accounts():
+    assert needs_quarterly_subtraction("total_assets") is False       # BS
+    assert needs_quarterly_subtraction("stockholders_equity") is False  # BS
+    assert needs_quarterly_subtraction("current_liabilities") is False  # BS
