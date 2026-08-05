@@ -34,3 +34,38 @@ def test_build_excel_metrics_sheet_has_literal_revenue_growth_value(tmp_path):
                        if ws.cell(row=r, column=1).value and "매출성장률" in ws.cell(row=r, column=1).value)
     # FY2021 is the second period column (column 3, since column 2 = FY2020)
     assert ws.cell(row=growth_row, column=3).value == 10.0
+
+
+def test_build_excel_metrics_sheet_divides_currency_rows_by_unit_divisor(tmp_path):
+    """KRW-denominated metric rows (e.g. 매출) must be divided by UNIT_DIVISOR (1e6)
+    to match the sheet's '단위: 백만원' header, consistent with IS/BS/CF sheets.
+    Percent/day-count rows must NOT be divided.
+    """
+    year_data = {
+        2020: {"revenue": 1_000_000_000.0, "cogs": 600_000_000.0,
+               "operating_income": 200_000_000.0, "net_income": 150_000_000.0,
+               "total_assets": 5_000_000_000.0, "operating_cashflow": 220_000_000.0,
+               "capex": -50_000_000.0},
+        2021: {"revenue": 1_100_000_000.0, "cogs": 650_000_000.0,
+               "operating_income": 220_000_000.0, "net_income": 160_000_000.0,
+               "total_assets": 5_500_000_000.0, "operating_cashflow": 240_000_000.0,
+               "capex": -55_000_000.0},
+    }
+    path = build_excel(
+        output_path=str(tmp_path / "out2.xlsx"), company="테스트", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2020, 2021],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+    )
+    wb = load_workbook(path)
+    ws = wb["Financial Metrics"]
+
+    revenue_row = next(r for r in range(1, ws.max_row + 1)
+                        if ws.cell(row=r, column=1).value == "매출")
+    # column 2 = FY2020: raw revenue 1_000_000_000.0 / UNIT_DIVISOR (1e6) = 1000.0
+    assert ws.cell(row=revenue_row, column=2).value == 1_000_000_000.0 / 1_000_000
+    assert ws.cell(row=revenue_row, column=2).value != 1_000_000_000.0
+
+    # Percent row must NOT be divided: still a plain percentage number like 10.0
+    growth_row = next(r for r in range(1, ws.max_row + 1)
+                       if ws.cell(row=r, column=1).value and "매출성장률" in ws.cell(row=r, column=1).value)
+    assert ws.cell(row=growth_row, column=3).value == 10.0
