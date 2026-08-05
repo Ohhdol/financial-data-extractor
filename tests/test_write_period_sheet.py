@@ -1,0 +1,74 @@
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from openpyxl import Workbook
+from modules.excel_builder import write_period_sheet
+
+
+def test_write_period_sheet_renders_title_and_period_headers():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [
+        ("revenue", "매출액 (Revenue)", "total", "krw"),
+        ("cogs", "매출원가 (COGS)", "data", "krw"),
+    ]
+    values = {
+        "FY2020": {"revenue": 1000.0, "cogs": 600.0},
+        "FY2021": {"revenue": 1200.0, "cogs": 650.0},
+    }
+    write_period_sheet(
+        ws, "손익계산서 (Income Statement)", "테스트기업",
+        ["FY2020", "FY2021"], row_defs, values, "2026-08-05 12:00:00",
+    )
+    assert "테스트기업" in ws.cell(row=1, column=1).value
+    assert "손익계산서" in ws.cell(row=1, column=1).value
+
+
+def test_write_period_sheet_writes_correct_values_and_labels():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [("revenue", "매출액 (Revenue)", "total", "krw")]
+    values = {"FY2020": {"revenue": 1000.0}, "FY2021": {"revenue": 1200.0}}
+    write_period_sheet(
+        ws, "IS", "회사", ["FY2020", "FY2021"], row_defs, values, "2026-08-05",
+    )
+    # Row 2 = period header row, Row 3 = first data row (see Step 3 layout)
+    header_row = [c.value for c in ws[2]]
+    assert "FY2020" in header_row
+    assert "FY2021" in header_row
+    data_row = [c.value for c in ws[3]]
+    assert 1000.0 in data_row
+    assert 1200.0 in data_row
+
+
+def test_write_period_sheet_blank_row_type_stays_empty():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [
+        ("revenue", "매출액", "total", "krw"),
+        (None, "", "blank", "krw"),
+        ("cogs", "매출원가", "data", "krw"),
+    ]
+    values = {"FY2020": {"revenue": 1000.0, "cogs": 600.0}}
+    write_period_sheet(ws, "IS", "회사", ["FY2020"], row_defs, values, "2026-08-05")
+    # blank row (row 4, since row 3 = revenue) must have no label text
+    assert ws.cell(row=4, column=1).value in (None, "")
+
+
+def test_write_period_sheet_missing_value_renders_dash():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [("revenue", "매출액", "total", "krw")]
+    values = {"FY2020": {}}  # revenue missing for this period
+    write_period_sheet(ws, "IS", "회사", ["FY2020"], row_defs, values, "2026-08-05")
+    assert ws.cell(row=3, column=2).value == "–"
+
+
+def test_write_period_sheet_pct_row_uses_pct_number_format():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [("margin", "영업이익률", "data", "pct")]
+    values = {"FY2020": {"margin": 12.5}}
+    write_period_sheet(ws, "IS", "회사", ["FY2020"], row_defs, values, "2026-08-05")
+    assert "%" in ws.cell(row=3, column=2).number_format
