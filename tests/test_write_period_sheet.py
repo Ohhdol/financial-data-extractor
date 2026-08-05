@@ -72,3 +72,55 @@ def test_write_period_sheet_pct_row_uses_pct_number_format():
     values = {"FY2020": {"margin": 12.5}}
     write_period_sheet(ws, "IS", "회사", ["FY2020"], row_defs, values, "2026-08-05")
     assert "%" in ws.cell(row=3, column=2).number_format
+
+
+def test_write_period_sheet_section_row_writes_bold_label_no_data_cells():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [
+        ("revenue", "매출액", "total", "krw"),
+        (None, "━━ 섹션 헤더 ━━", "section", "krw"),
+        ("cogs", "매출원가", "data", "krw"),
+    ]
+    values = {
+        "FY2020": {"revenue": 1000.0, "cogs": 600.0},
+        "FY2021": {"revenue": 1200.0, "cogs": 650.0},
+    }
+    write_period_sheet(
+        ws, "IS", "회사", ["FY2020", "FY2021"], row_defs, values, "2026-08-05"
+    )
+    # section row should be row 4 (title=1, headers=2, revenue=3, section=4)
+    section_row = 4
+    # Verify section label is bold
+    assert ws.cell(row=section_row, column=1).font.bold is True
+    # Verify section label text
+    assert "섹션 헤더" in ws.cell(row=section_row, column=1).value
+    # Verify period columns have NO value (section rows skip data-cell writing)
+    assert ws.cell(row=section_row, column=2).value is None
+    assert ws.cell(row=section_row, column=3).value is None
+
+
+def test_write_period_sheet_subtotal_row_writes_bold_label_and_values():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [
+        ("revenue", "매출액", "data", "krw"),
+        ("cogs", "매출원가", "data", "krw"),
+        ("gross_profit", "매출총이익", "subtotal", "krw"),
+    ]
+    values = {
+        "FY2020": {"revenue": 1000.0, "cogs": 600.0, "gross_profit": 400.0},
+        "FY2021": {"revenue": 1200.0, "cogs": 650.0, "gross_profit": 550.0},
+    }
+    write_period_sheet(
+        ws, "IS", "회사", ["FY2020", "FY2021"], row_defs, values, "2026-08-05"
+    )
+    # subtotal row should be row 5 (title=1, headers=2, revenue=3, cogs=4, subtotal=5)
+    subtotal_row = 5
+    # Verify subtotal label is bold
+    assert ws.cell(row=subtotal_row, column=1).font.bold is True
+    # Verify subtotal label text
+    assert "매출총이익" in ws.cell(row=subtotal_row, column=1).value
+    # Verify subtotal values are written correctly
+    assert ws.cell(row=subtotal_row, column=2).value == 400.0
+    assert ws.cell(row=subtotal_row, column=3).value == 550.0
