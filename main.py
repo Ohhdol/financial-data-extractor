@@ -446,12 +446,14 @@ class App(tk.Tk):
         sap_f = tk.Frame(body, bg=BG)
         sap_f.pack(fill="x", pady=(10, 0))
         self.sap_var = tk.BooleanVar(value=False)
-        tk.Checkbutton(
+        self._sap_check = tk.Checkbutton(
             sap_f, text="SAP Value Proposition 시트 생성",
             variable=self.sap_var,
             bg=BG, fg=TEXT, font=FONT_SM,
             selectcolor=BG, activebackground=BG, activeforeground=TEXT,
-        ).pack(side="left")
+            disabledforeground=TEXT_MUTED,
+        )
+        self._sap_check.pack(side="left")
         tk.Label(sap_f, text="(Governing Message · 시사점 · 솔루션 아키텍처 · 로드맵)",
                  bg=BG, fg=TEXT_MUTED, font=(_UI_FONT, 10)).pack(side="left", padx=(6, 0))
 
@@ -550,13 +552,22 @@ class App(tk.Tk):
             self._dart_frame.pack_forget()
             self._period_type_menu.configure(state="disabled")
             self.period_type_var.set("annual")
-            self._quarter_frame.pack_forget()
+            # route through _on_period_type_change so the quarterly-only gating
+            # (quarter frame + SAP checkbox) is undone in exactly one place
+            self._on_period_type_change()
 
     def _on_period_type_change(self):
         if self.period_type_var.get() == "quarterly":
             self._quarter_frame.pack(after=self._period_type_menu.master, fill="x", pady=(6, 0))
+            # SAP Value Proposition analysis is annual-only (it needs
+            # year_data/valid_years, which quarterly mode does not produce).
+            # Uncheck + disable rather than letting build_excel be asked for a
+            # sheet it cannot build.
+            self.sap_var.set(False)
+            self._sap_check.configure(state="disabled")
         else:
             self._quarter_frame.pack_forget()
+            self._sap_check.configure(state="normal")
 
     def _paste_to(self, var: tk.StringVar):
         """클립보드에서 읽어 StringVar에 붙여넣기 (macOS: pbpaste, 기타: tk clipboard)"""
