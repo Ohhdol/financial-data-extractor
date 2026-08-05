@@ -61,7 +61,20 @@ def _evaluate_proposal_against_golden(proposed_concept: str, label: str,
     If `proposed_concept` isn't an existing DART_ACCOUNT_MAP key (a malformed
     or hallucinated LLM proposal), this doesn't crash — it reports a failed
     simulation instead so one bad proposal doesn't abort the whole discovery
-    run."""
+    run.
+
+    An empty `golden` is NOT a pass: with no companies to re-extract there is
+    nothing to compare, so the loop below would run zero iterations and report
+    `passed: True` — labelling every proposal [PASS] and defeating the whole
+    point of the inline evals check (ADR 0015). Report `passed: None`
+    ("not verified") instead, which write_review_file renders distinctly."""
+    if not golden:
+        return {
+            "passed": None,
+            "mismatches": [],
+            "note": "no golden dataset — not verified",
+        }
+
     account_map = dart_client_module.DART_ACCOUNT_MAP
     if proposed_concept not in account_map:
         return {
@@ -99,10 +112,22 @@ def write_review_file(proposals_with_evals: list[dict], output_path: str) -> Non
         "",
     ]
     for p in proposals_with_evals:
-        status = "PASS" if p["evals_result"]["passed"] else "FAIL"
+        passed = p["evals_result"]["passed"]
+        # Three-state, not two: `None` means the proposal was never checked
+        # (empty golden dataset). Rendering that as [PASS] would read as
+        # "verified OK" when nothing was verified at all.
+        if passed is None:
+            status = "NOT VERIFIED"
+        elif passed:
+            status = "PASS"
+        else:
+            status = "FAIL"
         lines.append(f"## `{p['label']}` → `{p['proposed_concept']}`  [{status}]")
         lines.append(f"- Confidence note: {p['confidence_note']}")
-        if not p["evals_result"]["passed"]:
+        if passed is None:
+            note = p["evals_result"].get("note", "not verified against any golden dataset")
+            lines.append(f"- ⚠ {note} — verify manually before accepting.")
+        elif not passed:
             lines.append("- Golden dataset mismatches if applied:")
             for m in p["evals_result"]["mismatches"]:
                 lines.append(f"  - `{m['key']}`: actual={m['actual']} expected={m['expected']}")
@@ -126,7 +151,16 @@ def main():
         print(f"  {name} 조회 중...")
         result = extract_dart(dart_key, corp_code, name, datetime.now().year - 1,
                                datetime.now().year - 1, log=lambda *a, **k: None)
+        # A company with no usable data (preferred-share entities, thinly
+        # reporting filers — likely in any ~50-company random sample) makes
+        # extract_dart return raw_by_year as an *empty DataFrame*, not a dict.
+        # .values() on a DataFrame doesn't raise; it yields numpy arrays, which
+        # then blow up on the nested .values() call and abort the whole batch.
+        # Skip such companies instead.
         raw = result.get("raw_by_year", {})
+        if not isinstance(raw, dict) or not raw:
+            print(f"    → {name}: 데이터 없음, 건너뜀")
+            continue
         for year_rows in raw.values():
             for stmt_rows in year_rows.values():
                 all_unmapped.extend(find_unmapped_labels(stmt_rows, DART_ACCOUNT_MAP))
