@@ -1598,12 +1598,20 @@ def build_excel(
                         snapshot_label=snapshot_label, snapshot_values=snapshot_values)
 
     # ── SAP Value Proposition (선택) ──
-    if include_sap_analysis:
+    # _generate_sap_analysis is annual-only: it indexes year_data by valid_years
+    # and reads mx[valid_years[-1]], so an empty valid_years (quarterly mode,
+    # which passes year_data={} / valid_years=[]) would raise IndexError. Skip
+    # the sheet loudly rather than crashing the whole run after the API calls
+    # have already been spent.
+    if include_sap_analysis and valid_years:
         log("  Excel: SAP Value Proposition 분석 중...")
         sap_data = _generate_sap_analysis(year_data, valid_years, company)
         ws_sap = wb.create_sheet("SAP Value Proposition")
         _write_sap_sheet(ws_sap, sap_data, extracted_at)
         log("  Excel: SAP Value Proposition 시트 완료")
+    elif include_sap_analysis:
+        log("  ⚠ SAP Value Proposition 시트 생략 — 연간 데이터가 없습니다 "
+            "(분기 조회 모드에서는 지원되지 않음)")
 
     log(f"  Excel: 저장 중 → {output_path}")
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
