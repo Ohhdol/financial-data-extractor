@@ -1,0 +1,4 @@
+{
+  "_format_note": "One entry per golden-dataset company. 'expected' values are manually verified against the company's actual filed statement (KRW, raw units, not divided by UNIT_DIVISOR). Populate via Step 6 below — do not hand-write placeholder numbers.",
+  "_companies": {}
+}
