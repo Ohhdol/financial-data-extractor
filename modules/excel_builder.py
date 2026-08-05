@@ -473,6 +473,77 @@ def _write_statement_sheet(
 
 
 # ─────────────────────────────────────────────────────────────────
+# Generic period-table writer
+# ─────────────────────────────────────────────────────────────────
+
+_ROW_FMT = {"krw": FMT_KRW, "pct": FMT_PCT, "day": FMT_DAY,
+            "ratio": FMT_RATIO, "eps": FMT_EPS}
+
+
+def write_period_sheet(
+    ws,
+    title: str,
+    company: str,
+    period_labels: list[str],
+    row_defs: list[tuple],
+    values: dict[str, dict],
+    extracted_at: str,
+    unit_label: str = "단위: 백만원",
+) -> None:
+    """Generic table writer: opaque period-label columns, minimal uniform style.
+
+    Layout: row 1 = title, row 2 = period headers, row 3+ = data rows.
+    row_defs: (key, label, row_type, fmt). row_type in
+    {"data","total","subtotal","section","blank"}; blank rows are skipped
+    (no key lookup). fmt selects the number format for that row's cells.
+    """
+    _no_gridlines(ws)
+    n_cols = 1 + len(period_labels)
+
+    _row_height(ws, 1, 22)
+    _merge_fill(ws, 1, 1, n_cols, f"{title}  |  {company}  |  {unit_label}",
+                F_TITLE, FILL_NAVY, AL)
+
+    _s(ws, 2, 1, "계정과목", font=F_HDR, fill=FILL_NAVY_MID, align=AL, border=B_SECT)
+    for j, label in enumerate(period_labels):
+        _s(ws, 2, 2 + j, label, font=F_HDR, fill=FILL_NAVY_MID, align=AR, border=B_SECT)
+
+    r = 3
+    for (key, label, row_type, fmt) in row_defs:
+        if row_type == "blank":
+            _row_height(ws, r, 6)
+            r += 1
+            continue
+
+        is_bold = row_type in ("total", "subtotal", "section")
+        label_font = F_BOLD if is_bold else F_LABEL
+        border = B_TOTAL if row_type == "total" else B_ROW
+
+        _s(ws, r, 1, label, font=label_font, border=border, align=AL)
+
+        if row_type == "section":
+            r += 1
+            continue
+
+        for j, period_label in enumerate(period_labels):
+            col = 2 + j
+            val = values.get(period_label, {}).get(key) if key else None
+            if val is None:
+                _s(ws, r, col, "–", font=F_SMALL, border=border, align=AC)
+            else:
+                num_font = F_BOLD if is_bold else \
+                    (F_NUM_NEG if val < 0 else F_NUM)
+                _s(ws, r, col, val, font=num_font, border=border,
+                   align=AR, fmt=_ROW_FMT.get(fmt, FMT_KRW))
+        r += 1
+
+    ws.column_dimensions["A"].width = 36
+    for j in range(len(period_labels)):
+        ws.column_dimensions[get_column_letter(2 + j)].width = 16
+    ws.freeze_panes = ws.cell(row=3, column=2)
+
+
+# ─────────────────────────────────────────────────────────────────
 # DART: 한국어 계정명 → 표준 키 매핑 (Metrics 수식 참조용)
 # ─────────────────────────────────────────────────────────────────
 
