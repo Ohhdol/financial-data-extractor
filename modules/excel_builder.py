@@ -1573,13 +1573,25 @@ def build_excel(
             # latest period's index key.
             latest_index_key = metrics_index_keys[-1] if metrics_index_keys else None
             ttm_ebitda = calc_ttm_ebitda(metrics_raw, latest_index_key)
+            # price_lookup.get_market_cap never converts currency — it returns
+            # the quote in the listing's own currency (USD for an EDGAR ticker,
+            # KRW for a DART stock code). net_debt/ttm_ebitda, by contrast, come
+            # from year_data, which callers have already converted to KRW. So
+            # market_cap must be converted here with the same krw_rate; without
+            # it, `ev` added USD to KRW and could flip sign outright for large
+            # US companies, rendering a plausible-looking but wrong multiple.
+            # krw_rate is 1.0 for KRW-native data, so this is a no-op for DART.
             market_cap = market_cap_data["price"] * market_cap_data["shares_outstanding"]
+            market_cap_krw = market_cap * krw_rate
             net_debt_row = metrics_df.loc["순차입금"] if "순차입금" in metrics_df.index else None
             net_debt = float(net_debt_row.get(latest_index_key)) \
                 if net_debt_row is not None and net_debt_row.get(latest_index_key) is not None \
                 and not pd.isna(net_debt_row.get(latest_index_key)) else None
             if ttm_ebitda and net_debt is not None:
-                ev = market_cap + net_debt  # all three terms (market_cap, net_debt, ttm_ebitda) are raw KRW — ratio is scale-invariant, no conversion needed
+                # all three terms (market_cap_krw, net_debt, ttm_ebitda) are now
+                # raw KRW — the ratio is scale-invariant, so no further unit
+                # normalization (e.g. UNIT_DIVISOR) is needed
+                ev = market_cap_krw + net_debt
                 ev_ebitda = ev / ttm_ebitda if ttm_ebitda else None
                 # Gate label and values on the exact same condition (ADR 0024): a
                 # genuine ev_ebitda == 0.0 must still render the snapshot column
