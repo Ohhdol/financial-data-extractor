@@ -96,6 +96,91 @@ def test_build_excel_ev_ebitda_snapshot_uses_consistent_units(monkeypatch, tmp_p
     )
 
 
+def test_build_excel_ev_ebitda_snapshot_rendered_when_ratio_is_exactly_zero(monkeypatch, tmp_path):
+    """Regression test for ADR 0024 edge case: snapshot_values was gated by
+    `if ev_ebitda` (truthy), so a genuine ev_ebitda == 0.0 (a real, computed
+    ratio — not a failure) produced snapshot_label set but snapshot_values
+    None, which write_period_sheet renders as a trailing column filled with
+    "–" placeholders. ADR 0024 requires that an empty trailing column be
+    omitted entirely, not rendered blank — and a genuine 0.0 ratio should
+    still be shown, not treated as "missing". market_cap and net_debt are
+    both engineered to net to exactly 0 (market_cap=0 via price=0, net_debt=0
+    via long_term_debt=short_term_debt=cash=0), while ttm_ebitda stays
+    nonzero, so ev_ebitda = 0 / ttm_ebitda = 0.0 exactly.
+    """
+    monkeypatch.setattr(
+        excel_builder.price_lookup, "get_market_cap",
+        lambda region, identifier: {"price": 0.0, "shares_outstanding": 1000.0, "ticker": "X"},
+    )
+    year_data = {
+        2024: {
+            "revenue": 1000.0, "operating_income": 200.0, "dda": 50.0,
+            "long_term_debt": 0.0, "short_term_debt": 0.0, "cash": 0.0,
+        }
+    }
+    path = excel_builder.build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="테스트", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2024],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+        price_lookup_identifier="005930",
+    )
+    wb = load_workbook(path)
+    ws = wb["Financial Metrics"]
+    header_row = [c.value for c in ws[2]]
+    assert any(h and "시가총액" in str(h) for h in header_row), (
+        "snapshot column with a genuine ev_ebitda == 0.0 must still be rendered, "
+        "not omitted or left blank"
+    )
+    snap_col = ws.max_column
+    ev_ebitda_value = None
+    for row in ws.iter_rows(min_row=3):
+        if row[0].value == "EV/EBITDA":
+            ev_ebitda_value = row[snap_col - 1].value
+            break
+    assert ev_ebitda_value == 0.0, (
+        f"expected the snapshot column to contain the genuine ratio 0.0, got {ev_ebitda_value!r}"
+    )
+
+
+def test_build_excel_omits_snapshot_column_when_net_debt_is_nan(monkeypatch, tmp_path):
+    """Regression test for a missing NaN guard: the net_debt lookup only
+    checked `is not None`, not `pd.isna(...)`, unlike the equivalent check in
+    the pre-existing metrics-writing loop. When the latest period's debt
+    fields (long_term_debt/short_term_debt) are absent while an earlier
+    period has real values, calc_metrics()'s pandas-backed 순차입금 row
+    coerces the missing cell to NaN (not None) — which used to pass the
+    `is not None` check, propagate through ev/ev_ebitda as NaN, and get
+    silently written into a real cell. The snapshot column must be omitted
+    entirely in this case, matching a genuinely failed computation.
+    """
+    monkeypatch.setattr(
+        excel_builder.price_lookup, "get_market_cap",
+        lambda region, identifier: {"price": 100.0, "shares_outstanding": 1000.0, "ticker": "X"},
+    )
+    year_data = {
+        2023: {"revenue": 900.0, "operating_income": 180.0, "dda": 40.0,
+               "long_term_debt": 100.0, "short_term_debt": 20.0, "cash": 30.0},
+        # Latest period (2024) has no debt/cash fields at all -> calc_metrics
+        # sets 순차입금 to None for this column, but because 2023's column in
+        # the same DataFrame row holds a real float, pandas coerces the
+        # whole float64 row and this cell becomes NaN, not None.
+        2024: {"revenue": 1000.0, "operating_income": 200.0, "dda": 50.0},
+    }
+    path = excel_builder.build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="테스트", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2023, 2024],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+        price_lookup_identifier="005930",
+    )
+    wb = load_workbook(path)
+    ws = wb["Financial Metrics"]
+    header_row = [c.value for c in ws[2]]
+    assert not any(h and "시가총액" in str(h) for h in header_row), (
+        "snapshot column must be omitted when the latest period's net_debt is NaN, "
+        "not rendered with a garbage/NaN value"
+    )
+
+
 def test_build_excel_no_price_lookup_attempted_when_identifier_is_none(monkeypatch, tmp_path):
     called = []
     monkeypatch.setattr(excel_builder.price_lookup, "get_market_cap",
