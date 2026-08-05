@@ -735,8 +735,12 @@ class App(tk.Tk):
             company_name = chosen_name
             self._log(f"  → {company_name} (corp_code: {corp_code})")
 
-            stock_codes = fetch_stock_codes(dart_key, {corp_code}, self._log)
-            price_lookup_identifier = stock_codes.get(corp_code)
+            try:
+                stock_codes = fetch_stock_codes(dart_key, {corp_code}, self._log)
+                price_lookup_identifier = stock_codes.get(corp_code)
+            except Exception as e:
+                self._log(f"⚠ 종목코드 조회 실패 (EV/EBITDA 생략): {e}", "warn")
+                price_lookup_identifier = None
 
             self.after(0, lambda: self._prog(20, f"[{company_name}] 재무제표 추출 중..."))
             try:
