@@ -474,3 +474,81 @@ def extract_dart(
         "Metrics Raw": metrics_df,
         "_currency":   "KRW",
     }
+
+
+def _fetch_cumulative_report(api_key: str, corp_code: str, year: int,
+                              quarter: int) -> dict[str, Optional[float]]:
+    """Fetches one cumulative-period DART report and extracts standard keys
+    (same 3-pass matching as extract_dart, reused for a single period)."""
+    reprt_code = cumulative_reprt_code(quarter)
+    data = _get(f"{BASE}/fnlttSinglAcntAll.json", {
+        "crtfc_key": api_key, "corp_code": corp_code,
+        "bsns_year": str(year), "reprt_code": reprt_code, "fs_div": "CFS",
+    })
+    if data.get("status") != "000" or not data.get("list"):
+        return {}
+
+    rows_all = data["list"]
+    is_rows = [r for r in rows_all if r.get("sj_div") in ("IS", "CIS")]
+    bs_rows = [r for r in rows_all if r.get("sj_div") == "BS"]
+    cf_rows = [r for r in rows_all if r.get("sj_div") == "CF"]
+    stmt_rows = {"IS": is_rows, "BS": bs_rows, "CF": cf_rows}
+
+    metrics: dict[str, Optional[float]] = {}
+    for key, candidates in DART_ACCOUNT_MAP.items():
+        if key.startswith("_"):
+            continue
+        search_rows = stmt_rows.get(STATEMENT_TYPE_FOR_KEY.get(key, "IS"), rows_all)
+        for cand in candidates:
+            c_norm = cand.replace(" ", "")
+            found = False
+            for row in search_rows:
+                nm = (row.get("account_nm", "") or "").strip().replace(" ", "")
+                if c_norm == nm or (len(c_norm) >= 3 and c_norm in nm):
+                    v = _val(row.get("thstrm_amount", ""))
+                    if v is not None:
+                        metrics[key] = v
+                        found = True
+                        break
+            if found:
+                break
+    return metrics
+
+
+def extract_dart_quarterly(
+    api_key: str, corp_code: str, corp_name: str,
+    start_year: int, start_q: int, end_year: int, end_q: int,
+    log: Callable[[str], None],
+) -> dict:
+    periods = generate_quarter_range(start_year, start_q, end_year, end_q)
+    quarterly_data: dict[tuple[int, int], dict[str, Optional[float]]] = {}
+    _report_cache: dict[tuple[int, int], dict] = {}
+
+    def _cached_report(year: int, quarter: int) -> dict:
+        if (year, quarter) not in _report_cache:
+            log(f"  [{corp_name}] {year}년 Q{quarter} 누적 보고서 조회 중...")
+            _report_cache[(year, quarter)] = _fetch_cumulative_report(
+                api_key, corp_code, year, quarter)
+            time.sleep(0.3)
+        return _report_cache[(year, quarter)]
+
+    for (year, quarter) in periods:
+        current = _cached_report(year, quarter)
+        prior_period = prior_cumulative_quarter(year, quarter)
+        prior = _cached_report(*prior_period) if prior_period else {}
+
+        result: dict[str, Optional[float]] = {}
+        all_keys = set(current.keys()) | set(prior.keys())
+        for key in all_keys:
+            # Q1 has no prior cumulative period — Q1 cumulative IS the standalone
+            # value already, so subtraction never applies regardless of key type.
+            needs_sub = needs_quarterly_subtraction(key) and prior_period is not None
+            result[key] = standalone_value(
+                current.get(key), prior.get(key), needs_subtraction=needs_sub)
+        quarterly_data[(year, quarter)] = result
+
+    return {
+        "quarterly_data": quarterly_data,
+        "valid_periods": [p for p in periods if quarterly_data.get(p)],
+        "_currency": "KRW",
+    }
