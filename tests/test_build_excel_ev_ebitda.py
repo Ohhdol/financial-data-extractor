@@ -96,6 +96,102 @@ def test_build_excel_ev_ebitda_snapshot_uses_consistent_units(monkeypatch, tmp_p
     )
 
 
+def test_build_excel_ev_ebitda_converts_market_cap_to_krw_for_edgar(monkeypatch, tmp_path):
+    """Regression test for a currency mismatch: main._to_krw converts ALL EDGAR
+    values to KRW before build_excel is called, so net_debt and ttm_ebitda are
+    KRW — but price_lookup.get_market_cap never converts currency, so
+    price * shares_outstanding is raw USD for a US ticker. Adding USD to KRW
+    made `ev` off by the FX rate (~1380x too small on the market-cap term),
+    which for a large US company yields a plausible-looking but meaningless
+    multiple (and can flip sign outright when net_debt is negative).
+
+    Apple-scale figures, all monetary year_data already KRW-converted at 1380:
+      market_cap (USD) = 200 * 15e9              = 3.0e12 USD
+      market_cap_krw   = 3.0e12 * 1380           = 4.14e15 KRW
+      ttm_ebitda       = 1.656e14 + 1.518e13     = 1.8078e14 KRW
+      net_debt         = 1.242e14 + 2.76e13 - 8.28e13 = 6.9e13 KRW
+      ev/ebitda        = (4.14e15 + 6.9e13) / 1.8078e14 = 23.28
+    Without the conversion the result is ~0.4x — a nonsense multiple.
+    """
+    monkeypatch.setattr(
+        excel_builder.price_lookup, "get_market_cap",
+        lambda region, identifier: {
+            "price": 200.0, "shares_outstanding": 15_000_000_000.0, "ticker": identifier,
+        },
+    )
+    krw_rate = 1380.0
+    usd_year_data = {
+        2024: {
+            "revenue": 390_000_000_000.0,
+            "operating_income": 120_000_000_000.0,
+            "dda": 11_000_000_000.0,
+            "long_term_debt": 90_000_000_000.0,
+            "short_term_debt": 20_000_000_000.0,
+            "cash": 60_000_000_000.0,
+        }
+    }
+    # mirrors main._to_krw: every monetary field is converted before build_excel
+    year_data = {yr: {k: v * krw_rate for k, v in d.items()}
+                 for yr, d in usd_year_data.items()}
+
+    path = excel_builder.build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="Apple Inc.", region="U",
+        currency_original="USD", year_data=year_data, valid_years=[2024],
+        raw_by_year_dart=None, krw_rate=krw_rate, log=lambda *a, **k: None,
+        price_lookup_identifier="AAPL",
+    )
+    wb = load_workbook(path)
+    ws = wb["Financial Metrics"]
+    snap_col = ws.max_column
+    ev_ebitda_value = None
+    for row in ws.iter_rows(min_row=3):
+        if row[0].value == "EV/EBITDA":
+            ev_ebitda_value = row[snap_col - 1].value
+            break
+    assert ev_ebitda_value is not None, "EV/EBITDA row not found in Financial Metrics sheet"
+    assert ev_ebitda_value == 23.28, (
+        f"expected EV/EBITDA ~23.28x (market_cap converted to KRW), got {ev_ebitda_value} "
+        "(a value near 0.4 means market_cap stayed in USD while net_debt/EBITDA were KRW)"
+    )
+    assert 1.0 < ev_ebitda_value < 100.0, "EV/EBITDA must be a sane multiple"
+
+
+def test_build_excel_ev_ebitda_krw_rate_one_is_a_noop_for_dart(monkeypatch, tmp_path):
+    """The market_cap->KRW conversion must not disturb the DART path, where
+    krw_rate is always 1.0 and the quote is already KRW."""
+    monkeypatch.setattr(
+        excel_builder.price_lookup, "get_market_cap",
+        lambda region, identifier: {
+            "price": 50_000.0, "shares_outstanding": 2_000_000_000.0, "ticker": "X",
+        },
+    )
+    year_data = {
+        2024: {
+            "revenue": 5_000_000_000_000.0,
+            "operating_income": 10_000_000_000_000.0,
+            "dda": 2_000_000_000_000.0,
+            "long_term_debt": 5_000_000_000_000.0,
+            "short_term_debt": 3_000_000_000_000.0,
+            "cash": 2_000_000_000_000.0,
+        }
+    }
+    path = excel_builder.build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="테스트", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2024],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+        price_lookup_identifier="005930",
+    )
+    wb = load_workbook(path)
+    ws = wb["Financial Metrics"]
+    snap_col = ws.max_column
+    for row in ws.iter_rows(min_row=3):
+        if row[0].value == "EV/EBITDA":
+            assert row[snap_col - 1].value == 8.83
+            break
+    else:
+        raise AssertionError("EV/EBITDA row not found")
+
+
 def test_build_excel_ev_ebitda_snapshot_rendered_when_ratio_is_exactly_zero(monkeypatch, tmp_path):
     """Regression test for ADR 0024 edge case: snapshot_values was gated by
     `if ev_ebitda` (truthy), so a genuine ev_ebitda == 0.0 (a real, computed
