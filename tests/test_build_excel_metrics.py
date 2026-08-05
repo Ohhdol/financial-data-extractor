@@ -69,3 +69,24 @@ def test_build_excel_metrics_sheet_divides_currency_rows_by_unit_divisor(tmp_pat
     growth_row = next(r for r in range(1, ws.max_row + 1)
                        if ws.cell(row=r, column=1).value and "매출성장률" in ws.cell(row=r, column=1).value)
     assert ws.cell(row=growth_row, column=3).value == 10.0
+
+
+def test_build_excel_interest_coverage_uses_ratio_format_not_pct():
+    from openpyxl import load_workbook
+    from modules.excel_builder import build_excel
+    import tempfile, os as _os
+
+    year_data = {2024: {"revenue": 1000.0, "operating_income": 200.0,
+                         "interest_expense": 20.0, "net_income": 150.0,
+                         "total_assets": 2000.0}}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = build_excel(
+            output_path=_os.path.join(tmp, "out.xlsx"), company="테스트", region="K",
+            currency_original="KRW", year_data=year_data, valid_years=[2024],
+            raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+        )
+        wb = load_workbook(path)
+        ws = wb["Financial Metrics"]
+        row_labels = {ws.cell(row=r, column=1).value: r for r in range(1, ws.max_row + 1)}
+        r = row_labels["이자보상배율(x)"]
+        assert ws.cell(row=r, column=2).number_format == "0.0x"
