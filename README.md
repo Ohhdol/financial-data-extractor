@@ -107,6 +107,15 @@ Changes take effect on next app launch.
 
 ---
 
+## Maintenance Scripts (manual, not part of the GUI)
+
+| Script | Purpose | Run |
+|---|---|---|
+| `run_evals.py` | Regression-checks `DART_ACCOUNT_MAP` against a golden dataset of manually-verified companies. Run before accepting any account-map change. | `python run_evals.py` |
+| `discover_accounts.py` | Samples ~50 listed DART companies, proposes new account-label mappings via Claude, checks each against the golden dataset inline. Never edits source — writes a review file for manual approval. Requires `pip install -r requirements-discovery.txt` and an Anthropic API key. | `python discover_accounts.py` |
+
+---
+
 ## Project Structure
 
 ```

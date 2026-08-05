@@ -7,3 +7,4 @@ build/
 dist/
 *.spec
 .superpowers/
+proposed_account_map_changes_*.md
