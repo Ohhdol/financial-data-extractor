@@ -549,6 +549,9 @@ def extract_dart_quarterly(
 
     return {
         "quarterly_data": quarterly_data,
-        "valid_periods": [p for p in periods if quarterly_data.get(p)],
+        "valid_periods": [
+            p for p in periods
+            if quarterly_data.get(p) and any(v is not None for v in quarterly_data[p].values())
+        ],
         "_currency": "KRW",
     }

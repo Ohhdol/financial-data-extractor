@@ -60,3 +60,24 @@ def test_extract_dart_quarterly_missing_prior_data_returns_none_for_flow(monkeyp
     q2 = result["quarterly_data"][(2024, 2)]
     assert q2["revenue"] is None       # can't compute standalone without Q1 cumulative
     assert q2["total_assets"] == 5300.0  # BS unaffected by missing IS prior period
+
+
+def test_extract_dart_quarterly_current_fetch_fails_excluded_from_valid_periods(monkeypatch):
+    """Current quarter's cumulative fetch fails (e.g. not yet filed) but the
+    prior cumulative period succeeds. quarterly_data still gets an entry for
+    the current period (all-None, keyed off the prior's key set via
+    all_keys), but that period must NOT be reported as valid — it carries
+    zero real data."""
+    def fake_get(url, params, retries=3):
+        if params["reprt_code"] == "11012":  # H1 (current, Q2): not filed yet
+            return {"status": "013", "list": []}
+        return _fake_dart_response(revenue_cumulative=1000, total_assets=5000)  # Q1 (prior): succeeds
+
+    monkeypatch.setattr(dart_client, "_get", fake_get)
+    result = dart_client.extract_dart_quarterly(
+        "fake-key", "00126380", "테스트기업", 2024, 2, 2024, 2, log=lambda *a, **k: None
+    )
+    q2 = result["quarterly_data"][(2024, 2)]
+    assert q2["revenue"] is None
+    assert q2["total_assets"] is None
+    assert (2024, 2) not in result["valid_periods"]
