@@ -1390,12 +1390,18 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
     ws.column_dimensions["B"].width = 52
 
 
-def _write_canonical_statement(ws, layout, year_data, valid_years, title,
-                                company, extracted_at, fcf_by_year=None):
-    """Adapts year_data (int-year keys, raw KRW values) + a fixed *_LAYOUT
-    into write_period_sheet's opaque period_labels/values/row_defs shape.
+def _write_canonical_statement(ws, layout, period_data, period_labels, title,
+                                company, extracted_at, fcf_by_year_by_label=None):
+    """period_data: {period_label: {key: raw_krw_value}}. period_labels already
+    opaque, pre-formatted strings — this function does not know or care whether
+    a label is annual (FY2020) or quarterly (FY2024Q1). See ADR 0018.
+
+    ADR 0018: "The generic table-writer takes column headers as pre-formatted,
+    opaque display strings — it does not know or care whether a given period
+    is annual or quarterly. Period-label formatting (FY2020 vs. FY2024Q1)
+    happens upstream, in whichever layer builds the DataFrame passed to the
+    writer."
     """
-    period_labels = [f"FY{yr}" for yr in valid_years]
     row_defs = []
     values: dict[str, dict] = {label: {} for label in period_labels}
 
@@ -1403,23 +1409,26 @@ def _write_canonical_statement(ws, layout, year_data, valid_years, title,
         row_defs.append((key, label, row_type, "eps" if key in PER_SHARE_KEYS else "krw"))
         if not key or row_type in ("section", "blank"):
             continue
-        for yr, period_label in zip(valid_years, period_labels):
+        for period_label in period_labels:
             if key == "__fcf__":
-                raw = (fcf_by_year or {}).get(yr)
+                raw = (fcf_by_year_by_label or {}).get(period_label)
                 values[period_label][key] = raw
                 continue
+            period_vals = period_data.get(period_label, {})
             if key == "gross_profit":
-                raw = year_data.get(yr, {}).get("gross_profit")
+                raw = period_vals.get("gross_profit")
                 if raw is None:
-                    rev = year_data.get(yr, {}).get("revenue")
-                    cogs = year_data.get(yr, {}).get("cogs")
+                    rev = period_vals.get("revenue")
+                    cogs = period_vals.get("cogs")
                     raw = (rev - cogs) if (rev is not None and cogs is not None) else None
+                    if raw is not None:
+                        values[period_label][key] = raw / UNIT_DIVISOR
+                    continue
                 else:
-                    raw = raw / UNIT_DIVISOR
-                    values[period_label][key] = raw
+                    values[period_label][key] = raw / UNIT_DIVISOR
                     continue
             else:
-                raw = year_data.get(yr, {}).get(key)
+                raw = period_vals.get(key)
             if raw is not None:
                 values[period_label][key] = raw if key in PER_SHARE_KEYS else raw / UNIT_DIVISOR
 
@@ -1441,6 +1450,8 @@ def build_excel(
     krw_rate: float,
     log=None,
     include_sap_analysis: bool = False,
+    quarterly_data: Optional[dict[tuple[int, int], dict]] = None,
+    quarterly_periods: Optional[list[tuple[int, int]]] = None,
 ) -> str:
     if log is None:
         log = print
@@ -1451,59 +1462,90 @@ def build_excel(
 
     safe = company[:20].replace("/", "-").replace("\\", "-")
 
-    # FCF 계산
-    fcf_by_year: dict[int, Optional[float]] = {}
-    for yr in valid_years:
-        d = year_data.get(yr, {})
+    # ── ADR 0018: period-label formatting happens here, upstream of the
+    # generic table-writer, so write_period_sheet / _write_canonical_statement
+    # never need to know whether a period is annual or quarterly. ──
+    is_quarterly = quarterly_data is not None and quarterly_periods is not None
+
+    if is_quarterly:
+        from modules.dart_client import format_quarter_label
+        period_labels = [format_quarter_label(y, q) for (y, q) in quarterly_periods]
+        period_data = {
+            format_quarter_label(y, q): quarterly_data.get((y, q), {})
+            for (y, q) in quarterly_periods
+        }
+    else:
+        period_labels = [f"FY{yr}" for yr in valid_years]
+        period_data = {f"FY{yr}": year_data.get(yr, {}) for yr in valid_years}
+
+    # FCF 계산 (label-keyed)
+    fcf_by_year_by_label: dict[str, Optional[float]] = {}
+    for period_label in period_labels:
+        d = period_data.get(period_label, {})
         ocf = d.get("operating_cashflow")
         capex = d.get("capex")
         if ocf is not None:
             capex_abs = abs(capex) if capex else 0
-            fcf_by_year[yr] = (ocf - capex_abs) / UNIT_DIVISOR
+            fcf_by_year_by_label[period_label] = (ocf - capex_abs) / UNIT_DIVISOR
         else:
-            fcf_by_year[yr] = None
+            fcf_by_year_by_label[period_label] = None
 
     # ── Cover ──
     log("  Excel: Cover 시트...")
     ws_cover = wb.create_sheet("Cover")
+    # _write_cover still expects a list[int] of years for its "분석 기간" range
+    # display; for quarterly mode, derive the covered years from
+    # quarterly_periods rather than crashing on an empty valid_years=[].
+    cover_years = sorted({y for (y, _q) in quarterly_periods}) if is_quarterly else valid_years
     _write_cover(ws_cover, company, region, currency_original,
-                 krw_rate, valid_years, extracted_at)
+                 krw_rate, cover_years, extracted_at)
 
     # ── IS / BS / CF (unified canonical layout, both regions) ──
     log("  Excel: 손익계산서...")
     ws_is = wb.create_sheet("Income Statement")
     _write_canonical_statement(
-        ws_is, IS_LAYOUT, year_data, valid_years,
+        ws_is, IS_LAYOUT, period_data, period_labels,
         "손익계산서 (Income Statement)", company, extracted_at)
 
     log("  Excel: 재무상태표...")
     ws_bs = wb.create_sheet("Balance Sheet")
     _write_canonical_statement(
-        ws_bs, BS_LAYOUT, year_data, valid_years,
+        ws_bs, BS_LAYOUT, period_data, period_labels,
         "재무상태표 (Balance Sheet)", company, extracted_at)
 
     log("  Excel: 현금흐름표...")
     ws_cf = wb.create_sheet("Cash Flow")
     _write_canonical_statement(
-        ws_cf, CF_LAYOUT, year_data, valid_years,
+        ws_cf, CF_LAYOUT, period_data, period_labels,
         "현금흐름표 (Cash Flow)", company, extracted_at,
-        fcf_by_year=fcf_by_year)
+        fcf_by_year_by_label=fcf_by_year_by_label)
 
     # ── Financial Metrics ──
     log("  Excel: Financial Metrics...")
     ws_m = wb.create_sheet("Financial Metrics")
-    metrics_raw = pd.DataFrame(year_data).T
+    # calc_metrics() only recognizes an int/float-typed index (per-year rows);
+    # its quarterly-awareness is a later plan's job (see brief). For annual
+    # mode we therefore still build metrics_raw from year_data/valid_years
+    # (unchanged from before) so existing metrics output is untouched; for
+    # quarterly mode we build it from period_data so at least construction
+    # doesn't crash, even though calc_metrics won't recognize string labels
+    # as periods yet and will yield an empty Financial Metrics sheet.
+    if is_quarterly:
+        metrics_raw = pd.DataFrame(period_data).T
+        metrics_index_keys = period_labels
+    else:
+        metrics_raw = pd.DataFrame(year_data).T
+        metrics_index_keys = valid_years
     metrics_raw.index.name = "year"
-    metrics_df = calc_metrics(metrics_raw)  # index=지표(한글), columns=year(int)
+    metrics_df = calc_metrics(metrics_raw)  # index=지표(한글), columns=year(int) for annual
 
-    period_labels = [f"FY{yr}" for yr in valid_years]
     metrics_values: dict[str, dict] = {label: {} for label in period_labels}
     metrics_row_defs = []
     for metric_name in metrics_df.index:
         fmt = "pct" if "(%)" in metric_name else "day" if "(일)" in metric_name else "krw"
         metrics_row_defs.append((metric_name, metric_name, "data", fmt))
-        for yr, period_label in zip(valid_years, period_labels):
-            val = metrics_df.loc[metric_name].get(yr)
+        for key, period_label in zip(metrics_index_keys, period_labels):
+            val = metrics_df.loc[metric_name].get(key)
             if val is not None and not pd.isna(val):
                 val = float(val)
                 if fmt == "krw":
