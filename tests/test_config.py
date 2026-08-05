@@ -59,9 +59,13 @@ def test_run_persists_dart_key_to_config(monkeypatch, tmp_path):
     def fake_extract_dart(api_key, corp_code, corp_name, sy, ey, log):
         return {"year_data": {}, "valid_years": [], "raw_by_year": {}}
 
+    def fake_fetch_stock_codes(key, codes, log):
+        return {}
+
     monkeypatch.setattr(main, "fetch_corp_list", fake_fetch_corp_list)
     monkeypatch.setattr(main, "search_company", fake_search_company)
     monkeypatch.setattr(main, "extract_dart", fake_extract_dart)
+    monkeypatch.setattr(main, "fetch_stock_codes", fake_fetch_stock_codes)
 
     app = main.App()
     try:
