@@ -397,6 +397,29 @@ class App(tk.Tk):
         _bind_entry_shortcuts(sy_e)
         _bind_entry_shortcuts(ey_e)
 
+        # ─ 조회 방식 (연간/분기) ─ DART(K)에서만 분기 옵션 활성화
+        self._label(body, "조회 방식")
+        period_type_f = tk.Frame(body, bg=BG)
+        period_type_f.pack(fill="x")
+        self.period_type_var = tk.StringVar(value="annual")
+        self._period_type_menu = ttk.Combobox(
+            period_type_f, textvariable=self.period_type_var,
+            values=["annual", "quarterly"], state="readonly", width=12,
+        )
+        self._period_type_menu.pack(side="left")
+        self._period_type_menu.bind("<<ComboboxSelected>>", lambda e: self._on_period_type_change())
+
+        # 분기 입력 (분기 선택 시에만 표시)
+        self._quarter_frame = tk.Frame(body, bg=BG)
+        self.start_q_var = tk.StringVar(value="1")
+        self.end_q_var = tk.StringVar(value="4")
+        tk.Label(self._quarter_frame, text="시작 분기", bg=BG, fg=TEXT_MUTED, font=FONT_SM).pack(side="left")
+        ttk.Combobox(self._quarter_frame, textvariable=self.start_q_var,
+                     values=["1", "2", "3", "4"], state="readonly", width=3).pack(side="left", padx=(4, 12))
+        tk.Label(self._quarter_frame, text="종료 분기", bg=BG, fg=TEXT_MUTED, font=FONT_SM).pack(side="left")
+        ttk.Combobox(self._quarter_frame, textvariable=self.end_q_var,
+                     values=["1", "2", "3", "4"], state="readonly", width=3).pack(side="left", padx=(4, 0))
+
         # ─ 저장 경로 ─
         self._label(body, "저장 경로")
         out_f = tk.Frame(body, bg=BG)
@@ -522,8 +545,18 @@ class App(tk.Tk):
         if self.region_var.get() == "K":
             # pack after region frame to always appear in the correct position
             self._dart_frame.pack(after=self._region_frame, fill="x")
+            self._period_type_menu.configure(state="readonly")
         else:
             self._dart_frame.pack_forget()
+            self._period_type_menu.configure(state="disabled")
+            self.period_type_var.set("annual")
+            self._quarter_frame.pack_forget()
+
+    def _on_period_type_change(self):
+        if self.period_type_var.get() == "quarterly":
+            self._quarter_frame.pack(after=self._period_type_menu.master, fill="x", pady=(6, 0))
+        else:
+            self._quarter_frame.pack_forget()
 
     def _paste_to(self, var: tk.StringVar):
         """클립보드에서 읽어 StringVar에 붙여넣기 (macOS: pbpaste, 기타: tk clipboard)"""
