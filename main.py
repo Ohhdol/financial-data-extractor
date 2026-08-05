@@ -59,7 +59,7 @@ if not getattr(sys, 'frozen', False):
     _ensure_packages()
 
 import pandas as pd
-from modules.dart_client   import fetch_corp_list, search_company, extract_dart
+from modules.dart_client   import fetch_corp_list, search_company, extract_dart, extract_dart_quarterly, format_quarter_label
 from modules.edgar_client  import extract_edgar
 from modules.excel_builder import build_excel
 
@@ -619,10 +619,24 @@ class App(tk.Tk):
         except Exception:
             messagebox.showerror("입력 오류", "연도를 올바르게 입력하세요.")
             return None
+
+        if self.period_type_var.get() == "quarterly":
+            try:
+                sq = int(self.start_q_var.get())
+                eq = int(self.end_q_var.get())
+                assert 1 <= sq <= 4 and 1 <= eq <= 4
+                assert (sy, sq) <= (ey, eq)
+            except Exception:
+                messagebox.showerror("입력 오류", "분기를 올바르게 입력하세요 (1-4).")
+                return None
+
         out = self.out_var.get().strip()
         if not out:
             messagebox.showerror("입력 오류", "저장 경로를 입력하세요.")
             return None
+
+        if self.period_type_var.get() == "quarterly" and region == "K":
+            return name, dart_key, sy, sq, ey, eq, out
         return name, region, dart_key, sy, ey, out
 
     # ── 추출 흐름 ─────────────────────────────────────────────────
@@ -638,15 +652,18 @@ class App(tk.Tk):
         self.log_text.delete("1.0", "end")
         self.log_text.configure(state="disabled")
         self._prog(0, "시작 중...")
-        threading.Thread(target=self._thread, args=args, daemon=True).start()
+        run_fn = (self._run_quarterly
+                  if self.period_type_var.get() == "quarterly" and self.region_var.get() == "K"
+                  else self._run)
+        threading.Thread(target=self._thread, args=(run_fn, *args), daemon=True).start()
 
     def _stop(self):
         self._running = False
         self._log("⚠ 중지 요청됨", "warn")
 
-    def _thread(self, *args):
+    def _thread(self, run_fn, *args):
         try:
-            self._run(*args)
+            run_fn(*args)
         except Exception as e:
             self._log(f"❌ 오류: {e}", "err")
             self._log(traceback.format_exc(), "err")
@@ -810,6 +827,47 @@ class App(tk.Tk):
                     os.startfile(out_dir)
         except Exception:
             pass
+
+    def _run_quarterly(self, name: str, dart_key: str,
+                        start_year: int, start_q: int, end_year: int, end_q: int,
+                        out_dir: str):
+        self._log("─" * 52, "head")
+        self._log(f"  기업: {name}  |  기간: FY{start_year}Q{start_q}~FY{end_year}Q{end_q}", "head")
+        self._log("─" * 52, "head")
+
+        if self._dart_corp_map is None:
+            self._dart_corp_map = fetch_corp_list(dart_key, self._log)
+
+        candidates = search_company(self._dart_corp_map, name)
+        if not candidates:
+            self._log(f"❌ '{name}' 기업을 찾을 수 없습니다.", "err")
+            return
+        company_name, corp_code = candidates[0]
+
+        q_data = extract_dart_quarterly(
+            dart_key, corp_code, company_name, start_year, start_q, end_year, end_q, self._log)
+        quarterly_data = q_data.get("quarterly_data", {})
+        valid_periods = q_data.get("valid_periods", [])
+
+        if not valid_periods:
+            self._log("❌ 유효한 분기 데이터가 없습니다.", "err")
+            return
+
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        safe = company_name[:20].replace("/", "-").replace("\\", "-")
+        start_label = format_quarter_label(start_year, start_q)
+        end_label = format_quarter_label(end_year, end_q)
+        fname = f"{safe}_{start_label}_{end_label}_{ts}.xlsx"
+        out_path = os.path.join(out_dir, fname)
+
+        build_excel(
+            output_path=out_path, company=company_name, region="K",
+            currency_original="KRW", year_data={}, valid_years=[],
+            raw_by_year_dart=None, krw_rate=1.0, log=self._log,
+            include_sap_analysis=self.sap_var.get(),
+            quarterly_data=quarterly_data, quarterly_periods=valid_periods,
+        )
+        self._log(f"  ✅ 완료: {out_path}", "done")
 
 
 # ────────────────────────────────────────────────────────────────
