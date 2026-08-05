@@ -59,7 +59,7 @@ if not getattr(sys, 'frozen', False):
     _ensure_packages()
 
 import pandas as pd
-from modules.dart_client   import fetch_corp_list, search_company, extract_dart, extract_dart_quarterly, format_quarter_label
+from modules.dart_client   import fetch_corp_list, search_company, extract_dart, extract_dart_quarterly, format_quarter_label, fetch_stock_codes
 from modules.edgar_client  import extract_edgar
 from modules.excel_builder import build_excel
 
@@ -688,6 +688,7 @@ class App(tk.Tk):
         raw_by_year:  Optional[dict] = None
         company_name: str  = name
         currency:     str  = "USD"
+        price_lookup_identifier: Optional[str] = None
 
         # ── 데이터 수집 ─────────────────────────────────────────
         if region == "K":
@@ -734,6 +735,9 @@ class App(tk.Tk):
             company_name = chosen_name
             self._log(f"  → {company_name} (corp_code: {corp_code})")
 
+            stock_codes = fetch_stock_codes(dart_key, {corp_code}, self._log)
+            price_lookup_identifier = stock_codes.get(corp_code)
+
             self.after(0, lambda: self._prog(20, f"[{company_name}] 재무제표 추출 중..."))
             try:
                 dart_data = extract_dart(dart_key, corp_code, company_name,
@@ -759,6 +763,7 @@ class App(tk.Tk):
             currency     = edgar_data.get("_currency", "USD")
             year_data    = edgar_data.get("year_data", {})
             valid_years  = edgar_data.get("valid_years", [])
+            price_lookup_identifier = name.strip().upper()  # EDGAR ticker, already yfinance-compatible
 
         if not valid_years or not year_data:
             self._log("❌ 유효한 데이터가 없습니다. 기업명/티커와 연도를 확인하세요.", "err")
@@ -799,6 +804,7 @@ class App(tk.Tk):
                 krw_rate             = krw_rate,
                 log                  = self._log,
                 include_sap_analysis = self.sap_var.get(),
+                price_lookup_identifier = price_lookup_identifier,
             )
         except Exception as e:
             self._log(f"❌ Excel 생성 실패: {e}", "err")
