@@ -1578,7 +1578,7 @@ def build_excel(
             net_debt = float(net_debt_row.get(latest_index_key)) \
                 if net_debt_row is not None and net_debt_row.get(latest_index_key) is not None else None
             if ttm_ebitda and net_debt is not None:
-                ev = (market_cap / UNIT_DIVISOR) + net_debt  # market_cap converted to KRW millions
+                ev = market_cap + net_debt  # all three terms (market_cap, net_debt, ttm_ebitda) are raw KRW — ratio is scale-invariant, no conversion needed
                 ev_ebitda = ev / ttm_ebitda if ttm_ebitda else None
                 snapshot_label = f"시가총액 산정일: {extracted_at[:10]}"
                 snapshot_values = {"ev_ebitda_snapshot": round(ev_ebitda, 2)} if ev_ebitda else None
