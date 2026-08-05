@@ -21,6 +21,52 @@ def _pct(val: Optional[float]) -> Optional[float]:
     return round(val * 100, 2)
 
 
+def is_quarterly_period(period) -> bool:
+    return isinstance(period, tuple)
+
+
+def prior_growth_period(period):
+    """Annual: prior calendar year. Quarterly: same quarter, prior year (YoY, ADR 0010)."""
+    if is_quarterly_period(period):
+        year, q = period
+        return (year - 1, q)
+    return period - 1
+
+
+def trailing_quarters(period, n: int = 4) -> list[tuple[int, int]]:
+    """n quarters ending at (and including) period, oldest first."""
+    year, q = period
+    out = []
+    for i in range(n - 1, -1, -1):
+        yy, qq = year, q - i
+        while qq <= 0:
+            qq += 4
+            yy -= 1
+        out.append((yy, qq))
+    return out
+
+
+def ttm_value(metrics_raw: pd.DataFrame, period, key: str) -> Optional[float]:
+    """Annual mode: that period's own value (no aggregation needed — a fiscal
+    year is already 12 months). Quarterly mode: sum of trailing 4 quarters,
+    or None if any of the 4 is missing from the index. See ADR 0019."""
+    if not is_quarterly_period(period):
+        if period not in metrics_raw.index:
+            return None
+        v = metrics_raw.loc[period].get(key)
+        return float(v) if v is not None and not (isinstance(v, float) and pd.isna(v)) else None
+
+    total = 0.0
+    for p in trailing_quarters(period):
+        if p not in metrics_raw.index:
+            return None
+        v = metrics_raw.loc[p].get(key)
+        if v is None or (isinstance(v, float) and pd.isna(v)):
+            return None
+        total += float(v)
+    return total
+
+
 def calc_metrics(metrics_raw: pd.DataFrame) -> pd.DataFrame:
     """
     metrics_raw: index=year(int), columns=표준 키
