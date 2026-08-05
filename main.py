@@ -685,6 +685,49 @@ class App(tk.Tk):
                 self.stop_btn.configure(state="disabled"),
             ))
 
+    def _select_company(self, candidates: list[tuple[str, str]]) -> Optional[tuple[str, str]]:
+        """Resolve a company search down to a single (name, corp_code).
+
+        Shows the _CompanySelector disambiguation dialog when the search
+        matched more than one company; returns None if the user cancelled or
+        never answered. Called from the worker thread, so the dialog is
+        marshalled onto the Tk main thread via self.after and awaited on an
+        Event. Shared by _run and _run_quarterly — quarterly mode used to
+        silently pick candidates[0], which is often the wrong company.
+
+        Callers must have already rejected an empty candidate list.
+        """
+        if len(candidates) == 1:
+            return candidates[0]
+
+        self._log(f"  유사 기업 {len(candidates)}개 발견 — 선택 창 표시 중...", "warn")
+        sel_result: list = [None]
+        sel_event  = threading.Event()
+
+        def _show_selector():
+            dlg = _CompanySelector(self, candidates)
+            self.wait_window(dlg)
+            sel_result[0] = dlg.result
+            sel_event.set()
+
+        self.after(0, _show_selector)
+        sel_event.wait(timeout=120)
+
+        if not sel_result[0]:
+            self._log("  → 선택 취소됨", "warn")
+            return None
+        return sel_result[0]
+
+    def _open_output_folder(self, out_dir: str):
+        try:
+            if sys.platform == "darwin":
+                _sp.run(["open", out_dir], check=False)
+            elif sys.platform == "win32":
+                if os.path.exists(out_dir):
+                    os.startfile(out_dir)
+        except Exception:
+            pass
+
     # ── 핵심 추출 로직 ────────────────────────────────────────────
 
     def _run(self, name: str, region: str, dart_key: str,
@@ -722,28 +765,10 @@ class App(tk.Tk):
                 self._log("   기업명을 더 정확히 입력하세요 (예: 삼성전자, SK하이닉스)", "warn")
                 return
 
-            if len(candidates) > 1:
-                self._log(f"  유사 기업 {len(candidates)}개 발견 — 선택 창 표시 중...", "warn")
-                sel_result = [None]
-                sel_event  = threading.Event()
-
-                def _show_selector():
-                    dlg = _CompanySelector(self, candidates)
-                    self.wait_window(dlg)
-                    sel_result[0] = dlg.result
-                    sel_event.set()
-
-                self.after(0, _show_selector)
-                sel_event.wait(timeout=120)
-
-                if not sel_result[0]:
-                    self._log("  → 선택 취소됨", "warn")
-                    return
-                chosen_name, corp_code = sel_result[0]
-            else:
-                chosen_name, corp_code = candidates[0]
-
-            company_name = chosen_name
+            selected = self._select_company(candidates)
+            if selected is None:
+                return
+            company_name, corp_code = selected
             self._log(f"  → {company_name} (corp_code: {corp_code})")
 
             try:
@@ -845,14 +870,7 @@ class App(tk.Tk):
             f"저장 위치:\n{out_path}"
         ))
 
-        try:
-            if sys.platform == "darwin":
-                _sp.run(["open", out_dir], check=False)
-            elif sys.platform == "win32":
-                if os.path.exists(out_dir):
-                    os.startfile(out_dir)
-        except Exception:
-            pass
+        self._open_output_folder(out_dir)
 
     def _run_quarterly(self, name: str, dart_key: str,
                         start_year: int, start_q: int, end_year: int, end_q: int,
@@ -861,23 +879,57 @@ class App(tk.Tk):
         self._log(f"  기업: {name}  |  기간: FY{start_year}Q{start_q}~FY{end_year}Q{end_q}", "head")
         self._log("─" * 52, "head")
 
-        if self._dart_corp_map is None:
-            self._dart_corp_map = fetch_corp_list(dart_key, self._log)
+        self._log("DART 기업 코드 목록 로드 중...", "ok")
+        _save_config({"dart_api_key": dart_key})
+        self.after(0, lambda: self._prog(5, "DART 기업 목록 로드 중..."))
 
+        if self._dart_corp_map is None:
+            try:
+                self._dart_corp_map = fetch_corp_list(dart_key, self._log)
+            except Exception as e:
+                self._log(f"❌ DART 목록 로드 실패: {type(e).__name__}", "err")
+                return
+
+        self.after(0, lambda: self._prog(12, "기업 검색 중..."))
         candidates = search_company(self._dart_corp_map, name)
         if not candidates:
             self._log(f"❌ '{name}' 기업을 찾을 수 없습니다.", "err")
+            self._log("   기업명을 더 정확히 입력하세요 (예: 삼성전자, SK하이닉스)", "warn")
             return
-        company_name, corp_code = candidates[0]
 
-        q_data = extract_dart_quarterly(
-            dart_key, corp_code, company_name, start_year, start_q, end_year, end_q, self._log)
+        selected = self._select_company(candidates)
+        if selected is None:
+            return
+        company_name, corp_code = selected
+        self._log(f"  → {company_name} (corp_code: {corp_code})")
+
+        if not self._running:
+            return
+
+        self.after(0, lambda: self._prog(20, f"[{company_name}] 분기 재무제표 추출 중..."))
+        try:
+            q_data = extract_dart_quarterly(
+                dart_key, corp_code, company_name,
+                start_year, start_q, end_year, end_q, self._log)
+        except Exception as e:
+            self._log(f"❌ DART 분기 추출 실패: {type(e).__name__}", "err")
+            return
+
         quarterly_data = q_data.get("quarterly_data", {})
         valid_periods = q_data.get("valid_periods", [])
 
         if not valid_periods:
             self._log("❌ 유효한 분기 데이터가 없습니다.", "err")
             return
+
+        if not self._running:
+            return
+
+        self.after(0, lambda: self._prog(65, "Excel 파일 생성 중..."))
+        self._log("", "ok")
+        self._log("─" * 52, "head")
+        self._log("  Excel 출력 중...", "head")
+        self._log("─" * 52, "head")
 
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         safe = company_name[:20].replace("/", "-").replace("\\", "-")
@@ -886,14 +938,34 @@ class App(tk.Tk):
         fname = f"{safe}_{start_label}_{end_label}_{ts}.xlsx"
         out_path = os.path.join(out_dir, fname)
 
-        build_excel(
-            output_path=out_path, company=company_name, region="K",
-            currency_original="KRW", year_data={}, valid_years=[],
-            raw_by_year_dart=None, krw_rate=1.0, log=self._log,
-            include_sap_analysis=self.sap_var.get(),
-            quarterly_data=quarterly_data, quarterly_periods=valid_periods,
-        )
+        try:
+            build_excel(
+                output_path=out_path, company=company_name, region="K",
+                currency_original="KRW", year_data={}, valid_years=[],
+                raw_by_year_dart=None, krw_rate=1.0, log=self._log,
+                include_sap_analysis=self.sap_var.get(),
+                quarterly_data=quarterly_data, quarterly_periods=valid_periods,
+            )
+        except Exception as e:
+            self._log(f"❌ Excel 생성 실패: {e}", "err")
+            self._log(traceback.format_exc(), "err")
+            return
+
+        self.after(0, lambda: self._prog(100, "✅ 완료!"))
+        self._log("", "ok")
+        self._log("─" * 52, "done")
         self._log(f"  ✅ 완료: {out_path}", "done")
+        self._log("─" * 52, "done")
+
+        self.after(200, lambda: messagebox.showinfo(
+            "완료",
+            f"추출이 완료되었습니다.\n\n"
+            f"기업: {company_name}\n"
+            f"기간: {start_label} – {end_label}\n\n"
+            f"저장 위치:\n{out_path}"
+        ))
+
+        self._open_output_folder(out_dir)
 
 
 # ────────────────────────────────────────────────────────────────
