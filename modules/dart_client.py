@@ -16,6 +16,45 @@ BASE = "https://opendart.fss.or.kr/api"
 FS_DIV_ORDER = ["CFS", "OFS"]
 REPRT_CODE = "11011"  # 사업보고서
 
+QUARTER_REPRT_CODE = {1: "11013", 2: "11012", 3: "11014", 4: "11011"}
+
+
+def generate_quarter_range(start_year: int, start_q: int,
+                            end_year: int, end_q: int) -> list[tuple[int, int]]:
+    periods = []
+    y, q = start_year, start_q
+    while (y, q) <= (end_year, end_q):
+        periods.append((y, q))
+        q += 1
+        if q > 4:
+            q = 1
+            y += 1
+    return periods
+
+
+def cumulative_reprt_code(quarter: int) -> str:
+    return QUARTER_REPRT_CODE[quarter]
+
+
+def prior_cumulative_quarter(year: int, quarter: int) -> Optional[tuple[int, int]]:
+    if quarter == 1:
+        return None
+    return (year, quarter - 1)
+
+
+def standalone_value(current: Optional[float], prior: Optional[float],
+                      needs_subtraction: bool) -> Optional[float]:
+    if not needs_subtraction:
+        return current
+    if current is None or prior is None:
+        return None
+    return current - prior
+
+
+def format_quarter_label(year: int, quarter: int) -> str:
+    return f"FY{year}Q{quarter}"
+
+
 # 표준 지표 계산용 계정명 매핑
 DART_ACCOUNT_MAP = {
     "revenue": [
