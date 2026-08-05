@@ -1,6 +1,6 @@
 # SAP Financial Data Extractor
 
-GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)** 기업의 연간 재무제표를 IB 스타일 엑셀 파일로 저장합니다. SAP Presales용 분석 시트(SAP Value Proposition) 포함.
+GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)** 기업의 재무제표(연간 · DART 한정 분기)를 IB 스타일 엑셀 파일로 저장합니다. SAP Presales용 분석 시트(SAP Value Proposition) 포함.
 
 ---
 
@@ -26,8 +26,9 @@ GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)*
 | DART API 키 | 국내 기업 선택 시 필요. [DART OpenAPI](https://opendart.fss.or.kr) 에서 발급 |
 | 기업명 또는 티커 | 국내: 한글 회사명, 미국: 주식 티커 (예: `AAPL`, `SAP`, `MSFT`) |
 | 분석 기간 | 시작 연도 / 종료 연도 (예: 2020 ~ 2025) |
+| 조회 방식 | `annual` / `quarterly` — 분기 조회는 DART 전용 (아래 [분기 조회](#분기-조회) 참고) |
 | 저장 경로 | 기본값: 스크립트 폴더 내 `Financial_Output/` |
-| SAP Value Proposition | 체크 시 SAP 솔루션 분석 시트를 함께 생성 |
+| SAP Value Proposition | 체크 시 SAP 솔루션 분석 시트를 함께 생성 (연간 조회 전용) |
 
 ---
 
@@ -43,7 +44,7 @@ GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)*
 | **Income Statement** | 손익계산서 전체 계정 |
 | **Balance Sheet** | 재무상태표 전체 계정 |
 | **Cash Flow** | 현금흐름표 전체 계정 |
-| **Financial Metrics** | 23개 재무지표 (수식 포함, 자동 계산) |
+| **Financial Metrics** | 재무지표 (계산이 끝난 숫자 값으로 기록 — Excel 수식이 아님) |
 | **SAP Value Proposition** | SAP 솔루션 매핑·로드맵 시트 (선택 항목) |
 
 ### 표시 단위
@@ -53,11 +54,27 @@ GUI 기반 재무데이터 추출 도구. **국내(DART)**, **미국(SEC EDGAR)*
 
 ---
 
+## 분기 조회
+
+**조회 방식** 드롭다운에서 `annual` / `quarterly` 를 선택합니다.
+
+- **DART 전용** — SEC EDGAR는 연간 조회만 지원하며, 이 드롭다운이 비활성화됩니다
+- 연도 범위와 함께 시작·종료 분기(1~4)를 지정하면 컬럼 헤더가
+  `FY2024` 대신 `FY2024Q1`, `FY2024Q2` … 형식으로 표기됩니다
+- 출력 파일명: `<기업명>_FY2024Q1_FY2025Q2_<추출일시>.xlsx`
+- SAP Value Proposition 시트는 연간 데이터 기준이므로 분기 조회 모드에서는
+  체크박스가 비활성화됩니다
+
+---
+
 ## 데이터 소스별 특이사항
 
 ### 국내 (DART)
 - DART OpenAPI의 연결재무제표(CFS) 우선, 없으면 별도재무제표(OFS) 사용
-- 원본 XBRL 계정 전체를 표시하므로 연도별 계정명 변동(예: `매출총이익` ↔ `매출총이익(손실)`)은 자동 통합
+- EDGAR와 동일한 표준 계정 레이아웃(canonical line-item layout)으로 출력됩니다 (ADR 0026).
+  원본 XBRL 계정을 그대로 나열하던 방식은 더 이상 사용하지 않으므로,
+  표준 레이아웃에 매핑되지 않는 비표준 공시 항목은 표시되지 않습니다 —
+  두 소스의 시트 구조를 통일하기 위해 감수한 트레이드오프입니다.
 - 연도별 귀속 손익 불일치 발생 시 로그에 ⚠ 경고 표시
 
 ### 미국 (SEC EDGAR)

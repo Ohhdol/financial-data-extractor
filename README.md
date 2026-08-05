@@ -10,7 +10,7 @@ A GUI tool that pulls multi-year financial statements from DART and SEC EDGAR, t
 
 1. **Extracts** Income Statement, Balance Sheet, and Cash Flow data for a given company and year range
 2. **Converts** all values to KRW (live FX rates via yfinance, with fallback)
-3. **Calculates** 20+ financial KPIs with Excel formula references
+3. **Calculates** 30+ financial KPIs and writes them as computed values
 4. **Exports** a formatted `.xlsx` workbook across 5–6 sheets
 5. **Optionally generates** a SAP Value Proposition sheet mapping detected pain points to SAP solutions
 
@@ -56,10 +56,23 @@ Once entered, your key is saved locally to `~/.financial_extractor.json` and aut
 | Income Statement | Revenue → Net Income with all line items |
 | Balance Sheet | Assets, Liabilities, Equity |
 | Cash Flow | Operating, Investing, Financing activities |
-| Financial Metrics | 20+ KPIs (auto-calculated via Excel formulas) |
+| Financial Metrics | 30+ KPIs, written as computed literal values (not live Excel formulas) |
 | SAP Value Proposition | Pain point diagnosis + SAP solution mapping *(optional)* |
 
 All monetary values are displayed in **KRW millions**.
+
+---
+
+## Quarterly Lookup
+
+The **조회 방식** dropdown switches between `annual` and `quarterly`.
+
+- **DART only.** The dropdown is disabled for SEC EDGAR, which stays annual.
+- Pick a start and end quarter (1–4) alongside the year range; columns are then
+  labelled `FY2024Q1`, `FY2024Q2`, … instead of `FY2024`.
+- Output filename: `<CompanyName>_FY2024Q1_FY2025Q2_<Timestamp>.xlsx`
+- The SAP Value Proposition sheet is annual-only and is disabled while
+  quarterly mode is selected.
 
 ---
 
