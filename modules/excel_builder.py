@@ -1354,7 +1354,7 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
     _merge_fill(ws, 2, 1, 4, "Financial Analysis Report",
                 _F(11, False, C_WHITE), FILL_NAVY_MID, AL)
 
-    src_label = {"K": "국내 (DART)", "U": "미국 (SEC EDGAR)", "F": "기타 (Yahoo Finance)"}.get(region, region)
+    src_label = {"K": "국내 (DART)", "U": "미국 (SEC EDGAR)"}.get(region, region)
     rows = [
         ("기업명",          company),
         ("지역/소스",        src_label),
@@ -1363,7 +1363,7 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
         ("분석 기간",        f"FY{min(valid_years)} – FY{max(valid_years)}"),
         ("표시 단위",        "백만원 (KRW Millions) / EPS: 원본통화 주당"),
         ("추출 일시",        extracted_at),
-        ("데이터 출처",      "DART OpenAPI / SEC EDGAR XBRL / Yahoo Finance"),
+        ("데이터 출처",      "DART OpenAPI / SEC EDGAR XBRL"),
         ("",              ""),
         ("시트 구성",        ""),
         ("  Income Statement",   "손익계산서: 전체 계정"),
@@ -1371,11 +1371,6 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
         ("  Cash Flow",          "현금흐름표: 전체 계정"),
         ("  Financial Metrics",  "23개 재무지표 (수식 포함)"),
     ]
-    # Yahoo Finance 특이사항 주석
-    if region == "F":
-        rows.insert(8, ("⚠ Yahoo 데이터 유의",
-                        "영업이익은 Yahoo normalized 값 (IFRS와 상이할 수 있음). "
-                        "EPS는 원본통화 주당 기준. 최근 4개 회계연도만 제공."))
 
     for i, (k, v) in enumerate(rows, 4):
         is_blank   = (k == "")
@@ -1383,18 +1378,15 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
         is_section = k == "시트 구성"
         is_header  = k.startswith("  ") or is_section
 
-        # 행 높이: 빈 구분행 → 6, 경고행 → 34(2줄), 섹션 헤더 → 20, 일반 → 17
-        h = 6 if is_blank else 34 if is_warn else 20 if is_section else 17
+        # 행 높이: 빈 구분행 → 6, 섹션 헤더 → 20, 일반 → 17
+        h = 6 if is_blank else 20 if is_section else 17
         _row_height(ws, i, h)
 
-        fill = FILL_STRIPE if i % 2 == 0 else FILL_WHITE
-        val_align = AW if is_warn else AL   # 경고행만 wrap_text
-
         _s(ws, i, 1, k, font=F_BOLD if is_header else F_LABEL,
-           fill=fill, border=B_ROW, align=AL)
-        _s(ws, i, 2, v, font=F_LABEL, fill=fill, border=B_ROW, align=val_align)
+           border=B_ROW, align=AL)
+        _s(ws, i, 2, v, font=F_LABEL, border=B_ROW, align=AL)
         for c in range(3, 5):
-            _s(ws, i, c, fill=fill, border=B_ROW)
+            _s(ws, i, c, border=B_ROW)
 
     ws.column_dimensions["A"].width = 24
     ws.column_dimensions["B"].width = 52   # 경고 텍스트가 충분히 표시되도록
