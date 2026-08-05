@@ -41,7 +41,12 @@ def propose_mappings(unmapped_labels: list[dict], client=None) -> list[dict]:
         max_tokens=2048,
         messages=[{"role": "user", "content": prompt}],
     )
-    response_text = message.content[0].text
+    # Don't assume content[0] is the text block: with extended/adaptive thinking
+    # the first block can be a ThinkingBlock (no .text), so content[0].text
+    # would raise AttributeError and silently yield zero proposals. Take the
+    # first block that actually carries text, wherever it sits.
+    text_blocks = [b.text for b in message.content if hasattr(b, "text")]
+    response_text = text_blocks[0] if text_blocks else ""
     try:
         return json.loads(response_text)
     except (json.JSONDecodeError, IndexError, AttributeError):
