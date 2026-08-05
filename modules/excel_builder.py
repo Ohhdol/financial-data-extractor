@@ -15,7 +15,8 @@ from typing import Optional
 import pandas as pd
 import yaml
 from openpyxl import Workbook
-from modules.financial_metrics import calc_metrics
+from modules.financial_metrics import calc_metrics, calc_ttm_ebitda
+from modules import price_lookup
 from openpyxl.styles import (
     Alignment, Border, Font, PatternFill, Side
 )
@@ -1452,6 +1453,7 @@ def build_excel(
     include_sap_analysis: bool = False,
     quarterly_data: Optional[dict[tuple[int, int], dict]] = None,
     quarterly_periods: Optional[list[tuple[int, int]]] = None,
+    price_lookup_identifier: Optional[str] = None,
 ) -> str:
     if log is None:
         log = print
@@ -1559,8 +1561,34 @@ def build_excel(
                     val = val / UNIT_DIVISOR
                 metrics_values[period_label][metric_name] = val
 
+    snapshot_label = None
+    snapshot_values = None
+    if price_lookup_identifier is not None:
+        market_cap_data = price_lookup.get_market_cap(region, price_lookup_identifier)
+        if market_cap_data is not None:
+            # Use the same period key type metrics_raw/metrics_df are actually
+            # indexed by (int year for annual, or the period_data key for
+            # quarterly) — metrics_index_keys already tracks this per-mode
+            # (see its construction above), so its last element is the
+            # latest period's index key.
+            latest_index_key = metrics_index_keys[-1] if metrics_index_keys else None
+            ttm_ebitda = calc_ttm_ebitda(metrics_raw, latest_index_key)
+            market_cap = market_cap_data["price"] * market_cap_data["shares_outstanding"]
+            net_debt_row = metrics_df.loc["순차입금"] if "순차입금" in metrics_df.index else None
+            net_debt = float(net_debt_row.get(latest_index_key)) \
+                if net_debt_row is not None and net_debt_row.get(latest_index_key) is not None else None
+            if ttm_ebitda and net_debt is not None:
+                ev = (market_cap / UNIT_DIVISOR) + net_debt  # market_cap converted to KRW millions
+                ev_ebitda = ev / ttm_ebitda if ttm_ebitda else None
+                snapshot_label = f"시가총액 산정일: {extracted_at[:10]}"
+                snapshot_values = {"ev_ebitda_snapshot": round(ev_ebitda, 2)} if ev_ebitda else None
+
+    if snapshot_values:
+        metrics_row_defs.append(("ev_ebitda_snapshot", "EV/EBITDA", "data", "ratio"))
+
     write_period_sheet(ws_m, "Financial Metrics", company, period_labels,
-                        metrics_row_defs, metrics_values, extracted_at)
+                        metrics_row_defs, metrics_values, extracted_at,
+                        snapshot_label=snapshot_label, snapshot_values=snapshot_values)
 
     # ── SAP Value Proposition (선택) ──
     if include_sap_analysis:
