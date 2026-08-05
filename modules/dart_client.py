@@ -18,6 +18,29 @@ REPRT_CODE = "11011"  # 사업보고서
 
 QUARTER_REPRT_CODE = {1: "11013", 2: "11012", 3: "11014", 4: "11011"}
 
+STATEMENT_TYPE_FOR_KEY: dict[str, str] = {
+    "revenue": "IS", "cogs": "IS", "gross_profit": "IS", "sga": "IS",
+    "operating_income": "IS", "net_income": "IS", "interest_income": "IS",
+    "pretax_income": "IS", "rd_expense": "IS", "interest_expense": "IS",
+    "income_tax": "IS", "eps_basic": "IS", "eps_diluted": "IS",
+    "accounts_receivable": "BS", "accounts_payable": "BS", "inventory": "BS",
+    "ppe": "BS", "total_assets": "BS", "total_liabilities": "BS",
+    "total_equity_and_liabilities": "BS", "stockholders_equity": "BS",
+    "current_assets": "BS", "current_liabilities": "BS",
+    "long_term_debt": "BS", "short_term_debt": "BS", "cash": "BS",
+    "retained_earnings": "BS", "goodwill": "BS", "intangible_assets": "BS",
+    "operating_cashflow": "CF", "investing_cashflow": "CF",
+    "financing_cashflow": "CF", "ending_cash": "CF", "beginning_cash": "CF",
+    "fx_effect": "CF", "net_change_in_cash": "CF", "capex": "CF",
+    "dda": "CF", "sbc": "CF", "dividends_paid": "CF",
+}
+
+
+def needs_quarterly_subtraction(key: str) -> bool:
+    """Flow accounts (IS/CF) need cumulative-to-standalone subtraction (ADR 0004);
+    snapshot accounts (BS) never do."""
+    return STATEMENT_TYPE_FOR_KEY.get(key, "IS") != "BS"
+
 
 def generate_quarter_range(start_year: int, start_q: int,
                             end_year: int, end_q: int) -> list[tuple[int, int]]:
