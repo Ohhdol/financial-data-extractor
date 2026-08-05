@@ -1,0 +1,36 @@
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from openpyxl import load_workbook
+from modules.excel_builder import build_excel
+
+
+def test_build_excel_metrics_sheet_has_literal_revenue_growth_value(tmp_path):
+    year_data = {
+        2020: {"revenue": 1_000_000_000.0, "cogs": 600_000_000.0,
+               "operating_income": 200_000_000.0, "net_income": 150_000_000.0,
+               "total_assets": 5_000_000_000.0, "operating_cashflow": 220_000_000.0,
+               "capex": -50_000_000.0},
+        2021: {"revenue": 1_100_000_000.0, "cogs": 650_000_000.0,
+               "operating_income": 220_000_000.0, "net_income": 160_000_000.0,
+               "total_assets": 5_500_000_000.0, "operating_cashflow": 240_000_000.0,
+               "capex": -55_000_000.0},
+    }
+    path = build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="테스트", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2020, 2021],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+    )
+    wb = load_workbook(path)
+    ws = wb["Financial Metrics"]
+    all_cell_values = [c.value for row in ws.iter_rows() for c in row]
+    # Cell must contain a literal float, not a formula string starting with "="
+    formula_cells = [v for v in all_cell_values if isinstance(v, str) and v.startswith("=")]
+    assert formula_cells == [], f"Found live formulas, expected literal values: {formula_cells}"
+    # 매출성장률(%) for 2021 = (1100-1000)/1000 * 100 = 10.0
+    row_labels = [ws.cell(row=r, column=1).value for r in range(1, ws.max_row + 1)]
+    growth_row = next(r for r in range(1, ws.max_row + 1)
+                       if ws.cell(row=r, column=1).value and "매출성장률" in ws.cell(row=r, column=1).value)
+    # FY2021 is the second period column (column 3, since column 2 = FY2020)
+    assert ws.cell(row=growth_row, column=3).value == 10.0

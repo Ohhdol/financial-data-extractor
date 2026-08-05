@@ -15,6 +15,7 @@ from typing import Optional
 import pandas as pd
 import yaml
 from openpyxl import Workbook
+from modules.financial_metrics import calc_metrics
 from openpyxl.styles import (
     Alignment, Border, Font, PatternFill, Side
 )
@@ -255,55 +256,6 @@ CF_LAYOUT = [
     ("__fcf__",           "잉여현금흐름 (Free Cash Flow)",      "total"),
 ]
 
-# Metrics 레이아웃 (label, formula_desc, numerator_key, denominator_key, fmt, higher_better)
-# fmt: 'pct'|'krw'|'day'|'ratio'
-METRICS_LAYOUT = [
-    # ─ Section: 손익 (P&L)
-    (None, "──── P&L / 손익", None, None, None, None),
-    ("매출 (Revenue)",      "매출액",               "revenue",         None,              "krw",  True),
-    ("매출원가 (COGS)",      "매출원가",              "cogs",            None,              "krw",  False),
-    ("매출총이익 (Gross Profit)", "매출 - 원가",      "gross_profit_calc",None,             "krw",  True),
-    ("판관비 (SG&A)",        "판매비와관리비",         "sga",             None,              "krw",  False),
-    ("영업이익 (Oper. Inc.)","영업이익",              "operating_income",None,              "krw",  True),
-    ("당기순이익 (Net Inc.)", "당기순이익",            "net_income",      None,              "krw",  True),
-    # ─ Section: 재무상태
-    (None, "──── Balance Sheet / 재무상태", None, None, None, None),
-    ("매출채권 (AR)",         "매출채권",             "accounts_receivable",None,           "krw",  None),
-    ("매입채무 (AP)",         "매입채무",             "accounts_payable",None,              "krw",  None),
-    ("재고자산 (Inventory)", "재고자산",              "inventory",       None,              "krw",  None),
-    ("유형자산 (PP&E)",       "유형자산",             "ppe",             None,              "krw",  None),
-    ("자산총계 (Total Assets)","자산총계",            "total_assets",    None,              "krw",  True),
-    # ─ Section: 현금흐름
-    (None, "──── Cash Flow / 현금흐름", None, None, None, None),
-    ("영업현금흐름 (OCF)",    "영업활동현금흐름",       "operating_cashflow",None,           "krw",  True),
-    ("투자활동현금흐름 (ICF)","투자활동현금흐름",       "investing_cashflow",None,           "krw",  True),
-    ("재무활동현금흐름 (CFF)","재무활동현금흐름",       "financing_cashflow",None,           "krw",  True),
-    ("설비투자 (CapEx)",      "유형자산취득 (절대값)",   "capex",           None,              "krw",  False),
-    ("FCF",                  "OCF − |CapEx|",         "fcf_calc",        None,              "krw",  True),
-    # ─ Section: 수익성 비율
-    (None, "──── Profitability / 수익성", None, None, None, None),
-    ("매출총이익률 (Gross Margin)","매출총이익 ÷ 매출",  "gross_profit_calc","revenue",       "pct",  True),
-    ("영업이익률 (Oper. Margin)", "영업이익 ÷ 매출",    "operating_income","revenue",        "pct",  True),
-    ("순이익률 (Net Margin)",    "당기순이익 ÷ 매출",   "net_income",      "revenue",         "pct",  True),
-    ("FCF 전환율 (FCF/Rev.)",   "FCF ÷ 매출",          "fcf_calc",        "revenue",         "pct",  True),
-    # ─ Section: 성장률
-    (None, "──── Growth / 성장률", None, None, None, None),
-    ("매출성장률 (Rev. Growth)","(매출t ÷ 매출t-1) − 1","rev_growth",     None,              "pct",  True),
-    ("영업이익성장률 (EBIT Growth)","(영업이익t ÷ t-1) − 1","oi_growth",  None,              "pct",  True),
-    # ─ Section: 운전자본 효율
-    (None, "──── Working Capital / 운전자본", None, None, None, None),
-    ("DIO (재고회전일수)",    "재고자산 ÷ 매출원가 × 365","dio_calc",    None,              "day",  False),
-    ("DSO (매출채권회전일수)","매출채권 ÷ 매출 × 365",  "dso_calc",      None,              "day",  False),
-    ("DPO (매입채무회전일수)","매입채무 ÷ 매출원가 × 365","dpo_calc",   None,              "day",  True),
-    ("CCC (현금전환주기)",    "DIO + DSO − DPO",       "ccc_calc",       None,              "day",  False),
-    # ─ Section: 자산 효율
-    (None, "──── Asset Efficiency / 자산효율", None, None, None, None),
-    ("ROA (%)",               "당기순이익 ÷ 자산총계",  "net_income",      "total_assets",   "pct",  True),
-    ("원가비율 (COGS/Rev.)",   "매출원가 ÷ 매출",       "cogs",            "revenue",         "pct",  False),
-    ("판관비율 (SGA/Rev.)",    "판관비 ÷ 매출",         "sga",             "revenue",         "pct",  False),
-    ("유형자산/매출",          "유형자산 ÷ 매출",        "ppe",             "revenue",         "pct",  False),
-]
-
 
 # ─────────────────────────────────────────────────────────────────
 # 공통: 헤더 블록 + 연도 헤더
@@ -311,64 +263,6 @@ METRICS_LAYOUT = [
 
 def _no_gridlines(ws):
     ws.sheet_view.showGridLines = False
-
-
-def _write_sheet_header(ws, title: str, company: str, currency: str,
-                        years: list[int], has_formula_col: bool,
-                        extracted_at: str, unit_label: str = "단위: 백만원",
-                        orig_currency: str = "KRW"):
-    _no_gridlines(ws)
-    n_year_cols = len(years)
-    data_start_col = FORMULA_COL + 1 if has_formula_col else LABEL_COL + 1
-    total_cols = data_start_col + n_year_cols - 1
-
-    _row_height(ws, 1, 26)
-    _row_height(ws, 2, 15)
-    _row_height(ws, 3, 18)
-
-    _merge_fill(ws, 1, 1, total_cols,
-                f"{title}  |  {company}",
-                F_TITLE, FILL_NAVY, AL)
-
-    # 이미 KRW면 화살표 표기 없음
-    if orig_currency and orig_currency != "KRW":
-        currency_label = f"통화: {orig_currency} → KRW"
-    else:
-        currency_label = "통화: KRW"
-
-    _s(ws, 2, 1, f"{unit_label}  ·  {currency_label}",
-       font=F_SMALL, fill=FILL_NAVY_MID, align=AL)
-    _s(ws, 2, 2, f"추출: {extracted_at}",
-       font=F_SMALL, fill=FILL_NAVY_MID, align=AL)
-    for c in range(3, total_cols + 1):
-        _s(ws, 2, c, fill=FILL_NAVY_MID)
-
-    _s(ws, 3, LABEL_COL, "계정과목",
-       font=F_HDR, fill=FILL_NAVY_MID, align=AL, border=B_SECT)
-    if has_formula_col:
-        _s(ws, 3, FORMULA_COL, "산식",
-           font=F_HDR, fill=FILL_NAVY_MID, align=AC, border=B_SECT)
-    for j, yr in enumerate(years):
-        col = data_start_col + j
-        _s(ws, 3, col, f"FY{yr}",
-           font=F_HDR, fill=FILL_NAVY_MID, align=AR, border=B_SECT)
-
-
-def _col_widths(ws, has_formula_col: bool, n_years: int):
-    ws.column_dimensions["A"].width = 38
-    if has_formula_col:
-        ws.column_dimensions["B"].width = 26
-        start_c = 3
-    else:
-        start_c = 2
-    for j in range(n_years):
-        ws.column_dimensions[get_column_letter(start_c + j)].width = 16
-
-
-def _freeze_panes(ws, has_formula_col: bool):
-    ws.freeze_panes = ws.cell(
-        row=DATA_START, column=FORMULA_COL + 1 if has_formula_col else LABEL_COL + 1
-    )
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -456,342 +350,6 @@ def write_period_sheet(
     if has_snapshot:
         ws.column_dimensions[get_column_letter(snap_col)].width = 20
     ws.freeze_panes = ws.cell(row=3, column=2)
-
-
-# ─────────────────────────────────────────────────────────────────
-# Metrics 시트 (수식 컬럼 + Excel 수식)
-# ─────────────────────────────────────────────────────────────────
-
-def _safe_div(a, b):
-    if a is None or b is None or b == 0:
-        return None
-    return a / b
-
-
-def _write_metrics_sheet(
-    ws,
-    year_data: dict[int, dict],
-    valid_years: list[int],
-    company: str,
-    extracted_at: str,
-    is_sheet_name: str,
-    bs_sheet_name: str,
-    cf_sheet_name: str,
-    is_key_row: dict[str, int],
-    bs_key_row: dict[str, int],
-    cf_key_row: dict[str, int],
-):
-    _write_sheet_header(ws, "Financial Metrics", company, "KRW", valid_years,
-                        has_formula_col=True, extracted_at=extracted_at,
-                        unit_label="단위: 백만원  ·  비율은 % 표시")
-    _col_widths(ws, True, len(valid_years))
-    _freeze_panes(ws, True)
-
-    DATA_COL_START = FORMULA_COL + 1   # = 3
-
-    # Python fallback values (used for DART or when row refs are unavailable)
-    calc: dict[int, dict[str, Optional[float]]] = {}
-    for yr in valid_years:
-        d = year_data.get(yr, {})
-        g = lambda k: (d.get(k, 0) or 0) / UNIT_DIVISOR if d.get(k) else None
-
-        rev      = g("revenue")
-        cogs     = g("cogs")
-        oi       = g("operating_income")
-        ni       = g("net_income")
-        ar       = g("accounts_receivable")
-        ap       = g("accounts_payable")
-        inv      = g("inventory")
-        ta       = g("total_assets")
-        ocf      = g("operating_cashflow")
-        icf      = g("investing_cashflow")
-        cff      = g("financing_cashflow")
-        capex_raw = g("capex")
-        capex    = abs(capex_raw) if capex_raw is not None else None
-        gross    = (rev - cogs) if rev is not None and cogs is not None else None
-        fcf      = (ocf - capex) if ocf is not None and capex is not None else ocf
-
-        calc[yr] = {
-            "revenue": rev, "cogs": cogs, "sga": g("sga"),
-            "operating_income": oi, "net_income": ni,
-            "accounts_receivable": ar, "accounts_payable": ap,
-            "inventory": inv, "ppe": g("ppe"), "total_assets": ta,
-            "operating_cashflow": ocf, "investing_cashflow": icf,
-            "financing_cashflow": cff, "capex": capex_raw,
-            "gross_profit_calc": gross, "fcf_calc": fcf,
-            "dio_calc": _safe_div(inv, cogs) * 365 if inv and cogs else None,
-            "dso_calc": _safe_div(ar,  rev)  * 365 if ar  and rev  else None,
-            "dpo_calc": _safe_div(ap,  cogs) * 365 if ap  and cogs else None,
-            "ccc_calc": None,
-            "rev_growth": None,
-            "oi_growth":  None,
-        }
-        dio = calc[yr]["dio_calc"]
-        dso = calc[yr]["dso_calc"]
-        dpo = calc[yr]["dpo_calc"]
-        if dio is not None and dso is not None and dpo is not None:
-            calc[yr]["ccc_calc"] = dio + dso - dpo
-
-    for i, yr in enumerate(valid_years):
-        if i == 0:
-            continue
-        prev = valid_years[i - 1]
-        r_c = calc[yr].get("revenue")
-        r_p = calc[prev].get("revenue")
-        if r_c is not None and r_p and r_p != 0:
-            calc[yr]["rev_growth"] = (r_c / r_p) - 1
-        o_c = calc[yr].get("operating_income")
-        o_p = calc[prev].get("operating_income")
-        if o_c is not None and o_p and o_p != 0:
-            calc[yr]["oi_growth"] = (o_c / o_p) - 1
-
-    # standard_key → (sheet_name, key_to_row_dict)
-    KEY_SHEET: dict[str, tuple] = {}
-    for k in is_key_row:
-        KEY_SHEET[k] = (is_sheet_name, is_key_row)
-    for k in bs_key_row:
-        KEY_SHEET[k] = (bs_sheet_name, bs_key_row)
-    for k in cf_key_row:
-        KEY_SHEET[k] = (cf_sheet_name, cf_key_row)
-
-    # Column letter helpers
-    # IS/BS/CF data starts at col 2 (LABEL_COL+1); Metrics data starts at col 3
-    def stmt_col(j: int) -> str:
-        return get_column_letter(2 + j)
-
-    def met_col(j: int) -> str:
-        return get_column_letter(DATA_COL_START + j)
-
-    # Derived keys whose Metrics-sheet row numbers are needed for cross-row formulas
-    DERIVED_KEYS = frozenset({
-        "gross_profit_calc", "fcf_calc",
-        "dio_calc", "dso_calc", "dpo_calc", "ccc_calc",
-        "rev_growth", "oi_growth",
-    })
-    metric_row_map: dict[str, int] = {}   # derived_key → excel row in this sheet
-
-    r = DATA_START
-    for (metric_label, formula_desc, num_key, den_key, fmt, _) in METRICS_LAYOUT:
-
-        if metric_label is None:
-            # Section header row
-            _row_height(ws, r, 16)
-            _s(ws, r, LABEL_COL, formula_desc,
-               font=F_SECT, fill=FILL_NAVY_MID, align=AL, border=B_SECT)
-            _s(ws, r, FORMULA_COL, "", fill=FILL_NAVY_MID, border=B_SECT)
-            for j in range(len(valid_years)):
-                _s(ws, r, DATA_COL_START + j, fill=FILL_NAVY_MID, border=B_SECT)
-            r += 1
-            continue
-
-        _row_height(ws, r, 15)
-        fill = FILL_STRIPE if r % 2 == 0 else FILL_WHITE
-        _s(ws, r, LABEL_COL, metric_label, font=F_LABEL, fill=fill,
-           border=B_ROW, align=AL)
-        _s(ws, r, FORMULA_COL, formula_desc, font=F_FORMULA, fill=FILL_FORMULA,
-           border=B_ROW, align=AL)
-
-        # Track first occurrence of each derived key for self-referencing
-        if num_key in DERIVED_KEYS and num_key not in metric_row_map:
-            metric_row_map[num_key] = r
-
-        for j, yr in enumerate(valid_years):
-            col = DATA_COL_START + j
-            sc  = stmt_col(j)
-            mc  = met_col(j)
-
-            excel_formula = None
-
-            # ── Excel formula dispatch ─────────────────────────────────────
-            if num_key == "gross_profit_calc" and fmt == "krw":
-                rev_r  = is_key_row.get("revenue")
-                cogs_r = is_key_row.get("cogs")
-                if rev_r and cogs_r:
-                    excel_formula = (
-                        f"=IFERROR('{is_sheet_name}'!{sc}{rev_r}"
-                        f"-'{is_sheet_name}'!{sc}{cogs_r},\"–\")"
-                    )
-
-            elif num_key == "fcf_calc" and fmt == "krw":
-                ocf_r   = cf_key_row.get("operating_cashflow")
-                capex_r = cf_key_row.get("capex")
-                if ocf_r and capex_r:
-                    excel_formula = (
-                        f"=IFERROR('{cf_sheet_name}'!{sc}{ocf_r}"
-                        f"-ABS('{cf_sheet_name}'!{sc}{capex_r}),\"–\")"
-                    )
-
-            elif num_key == "dio_calc":
-                inv_r  = bs_key_row.get("inventory")
-                cogs_r = is_key_row.get("cogs")
-                if inv_r and cogs_r:
-                    excel_formula = (
-                        f"=IFERROR('{bs_sheet_name}'!{sc}{inv_r}"
-                        f"/'{is_sheet_name}'!{sc}{cogs_r}*365,\"–\")"
-                    )
-
-            elif num_key == "dso_calc":
-                ar_r  = bs_key_row.get("accounts_receivable")
-                rev_r = is_key_row.get("revenue")
-                if ar_r and rev_r:
-                    excel_formula = (
-                        f"=IFERROR('{bs_sheet_name}'!{sc}{ar_r}"
-                        f"/'{is_sheet_name}'!{sc}{rev_r}*365,\"–\")"
-                    )
-
-            elif num_key == "dpo_calc":
-                ap_r   = bs_key_row.get("accounts_payable")
-                cogs_r = is_key_row.get("cogs")
-                if ap_r and cogs_r:
-                    excel_formula = (
-                        f"=IFERROR('{bs_sheet_name}'!{sc}{ap_r}"
-                        f"/'{is_sheet_name}'!{sc}{cogs_r}*365,\"–\")"
-                    )
-
-            elif num_key == "ccc_calc":
-                dio_r = metric_row_map.get("dio_calc")
-                dso_r = metric_row_map.get("dso_calc")
-                dpo_r = metric_row_map.get("dpo_calc")
-                if dio_r and dso_r and dpo_r:
-                    excel_formula = (
-                        f"=IFERROR({mc}{dio_r}+{mc}{dso_r}-{mc}{dpo_r},\"–\")"
-                    )
-
-            elif num_key == "rev_growth":
-                rev_r = is_key_row.get("revenue")
-                if rev_r and j > 0:
-                    prev_sc = stmt_col(j - 1)
-                    excel_formula = (
-                        f"=IFERROR('{is_sheet_name}'!{sc}{rev_r}"
-                        f"/'{is_sheet_name}'!{prev_sc}{rev_r}-1,\"–\")"
-                    )
-
-            elif num_key == "oi_growth":
-                oi_r = is_key_row.get("operating_income")
-                if oi_r and j > 0:
-                    prev_sc = stmt_col(j - 1)
-                    excel_formula = (
-                        f"=IFERROR('{is_sheet_name}'!{sc}{oi_r}"
-                        f"/'{is_sheet_name}'!{prev_sc}{oi_r}-1,\"–\")"
-                    )
-
-            elif fmt == "pct" and num_key and den_key and num_key != "sga":
-                if num_key in metric_row_map:
-                    # Numerator is a derived Metrics-sheet value
-                    d_info = KEY_SHEET.get(den_key)
-                    if d_info:
-                        d_sheet, d_rows = d_info
-                        d_row = d_rows.get(den_key)
-                        if d_row and isinstance(d_row, int):
-                            excel_formula = (
-                                f"=IFERROR({mc}{metric_row_map[num_key]}"
-                                f"/'{d_sheet}'!{sc}{d_row},\"–\")"
-                            )
-                else:
-                    n_info = KEY_SHEET.get(num_key)
-                    d_info = KEY_SHEET.get(den_key)
-                    if n_info and d_info:
-                        n_sheet, n_rows = n_info
-                        d_sheet, d_rows = d_info
-                        n_row = n_rows.get(num_key)
-                        d_row = d_rows.get(den_key)
-                        if n_row and d_row and isinstance(n_row, int) and isinstance(d_row, int):
-                            excel_formula = (
-                                f"=IFERROR('{n_sheet}'!{sc}{n_row}"
-                                f"/'{d_sheet}'!{sc}{d_row},\"–\")"
-                            )
-
-            elif num_key == "capex" and fmt == "krw":
-                capex_r = cf_key_row.get("capex")
-                if capex_r:
-                    excel_formula = f"=ABS('{cf_sheet_name}'!{sc}{capex_r})"
-
-            elif fmt == "krw" and num_key == "sga":
-                sga_ref = is_key_row.get("sga")
-                if isinstance(sga_ref, tuple):
-                    # 판매비 + 관리비 분리 공시 기업 (예: LG이노텍)
-                    selling_r, admin_r = sga_ref
-                    if selling_r and admin_r:
-                        excel_formula = (
-                            f"=IFERROR('{is_sheet_name}'!{sc}{selling_r}"
-                            f"+'{is_sheet_name}'!{sc}{admin_r},\"–\")"
-                        )
-                    elif selling_r:
-                        excel_formula = f"='{is_sheet_name}'!{sc}{selling_r}"
-                    elif admin_r:
-                        excel_formula = f"='{is_sheet_name}'!{sc}{admin_r}"
-                elif sga_ref:
-                    excel_formula = f"='{is_sheet_name}'!{sc}{sga_ref}"
-
-            elif fmt == "pct" and num_key == "sga" and den_key == "revenue":
-                sga_ref = is_key_row.get("sga")
-                rev_r   = is_key_row.get("revenue")
-                if rev_r:
-                    if isinstance(sga_ref, tuple):
-                        selling_r, admin_r = sga_ref
-                        if selling_r and admin_r:
-                            excel_formula = (
-                                f"=IFERROR(('{is_sheet_name}'!{sc}{selling_r}"
-                                f"+'{is_sheet_name}'!{sc}{admin_r})"
-                                f"/'{is_sheet_name}'!{sc}{rev_r},\"–\")"
-                            )
-                        elif selling_r or admin_r:
-                            row_r = selling_r or admin_r
-                            excel_formula = (
-                                f"=IFERROR('{is_sheet_name}'!{sc}{row_r}"
-                                f"/'{is_sheet_name}'!{sc}{rev_r},\"–\")"
-                            )
-                    elif sga_ref:
-                        excel_formula = (
-                            f"=IFERROR('{is_sheet_name}'!{sc}{sga_ref}"
-                            f"/'{is_sheet_name}'!{sc}{rev_r},\"–\")"
-                        )
-
-            elif fmt == "krw" and num_key and num_key in KEY_SHEET:
-                sheet_nm, row_dict = KEY_SHEET[num_key]
-                row_n = row_dict.get(num_key)
-                if row_n:
-                    excel_formula = f"='{sheet_nm}'!{sc}{row_n}"
-
-            # ── Write cell ─────────────────────────────────────────────────
-            num_fmt = (FMT_PCT if fmt == "pct" else
-                       FMT_DAY if fmt == "day" else FMT_KRW)
-
-            if excel_formula:
-                _s(ws, r, col, excel_formula,
-                   font=F_NUM, fill=fill, border=B_ROW, align=AR, fmt=num_fmt)
-            else:
-                # Python fallback (DART raw sheets or missing row refs)
-                val: Optional[float] = None
-                if fmt == "pct" and num_key and den_key:
-                    n_val = calc[yr].get(num_key)
-                    d_val = calc[yr].get(den_key)
-                    if n_val is not None and d_val and d_val != 0:
-                        val = n_val / d_val
-                elif fmt == "pct" and num_key in ("rev_growth", "oi_growth"):
-                    val = calc[yr].get(num_key)
-                elif num_key:
-                    val = calc[yr].get(num_key)
-
-                if val is None:
-                    _s(ws, r, col, "–", font=F_SMALL, fill=fill,
-                       border=B_ROW, align=AC)
-                else:
-                    fnt = F_NUM_NEG if isinstance(val, float) and val < 0 else F_NUM
-                    _s(ws, r, col, val, font=fnt, fill=fill,
-                       border=B_ROW, align=AR, fmt=num_fmt)
-
-        r += 1
-
-    # 음수 셀 조건부 서식: 데이터 범위 전체에 빨간 폰트 적용
-    last_data_row = r - 1
-    last_data_col = get_column_letter(DATA_COL_START + len(valid_years) - 1)
-    data_range = f"{get_column_letter(DATA_COL_START)}{DATA_START}:{last_data_col}{last_data_row}"
-    ws.conditional_formatting.add(
-        data_range,
-        CellIsRule(operator="lessThan", formula=["0"],
-                   font=Font(name="Calibri", size=10, color=C_RED))
-    )
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -1846,23 +1404,13 @@ def _write_canonical_statement(ws, layout, year_data, valid_years, title,
                                 company, extracted_at, fcf_by_year=None):
     """Adapts year_data (int-year keys, raw KRW values) + a fixed *_LAYOUT
     into write_period_sheet's opaque period_labels/values/row_defs shape.
-
-    Returns {key: excel_row} — still needed by _write_metrics_sheet's
-    cell-reference formulas until Task 4 rewires Financial Metrics onto
-    calc_metrics() literal values. Row numbers are deterministic from
-    row_defs order (write_period_sheet advances r by exactly 1 per
-    row_defs entry, starting at row 3), so this can be computed here
-    without changing write_period_sheet's return type.
     """
     period_labels = [f"FY{yr}" for yr in valid_years]
     row_defs = []
     values: dict[str, dict] = {label: {} for label in period_labels}
-    key_to_row: dict[str, int] = {}
 
     for (key, label, row_type) in layout:
         row_defs.append((key, label, row_type, "eps" if key in PER_SHARE_KEYS else "krw"))
-        if key:
-            key_to_row[key] = 2 + len(row_defs)
         if not key or row_type in ("section", "blank"):
             continue
         for yr, period_label in zip(valid_years, period_labels):
@@ -1886,7 +1434,6 @@ def _write_canonical_statement(ws, layout, year_data, valid_years, title,
                 values[period_label][key] = raw if key in PER_SHARE_KEYS else raw / UNIT_DIVISOR
 
     write_period_sheet(ws, title, company, period_labels, row_defs, values, extracted_at)
-    return key_to_row
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -1935,36 +1482,43 @@ def build_excel(
     # ── IS / BS / CF (unified canonical layout, both regions) ──
     log("  Excel: 손익계산서...")
     ws_is = wb.create_sheet("Income Statement")
-    is_key_row = _write_canonical_statement(
+    _write_canonical_statement(
         ws_is, IS_LAYOUT, year_data, valid_years,
         "손익계산서 (Income Statement)", company, extracted_at)
 
     log("  Excel: 재무상태표...")
     ws_bs = wb.create_sheet("Balance Sheet")
-    bs_key_row = _write_canonical_statement(
+    _write_canonical_statement(
         ws_bs, BS_LAYOUT, year_data, valid_years,
         "재무상태표 (Balance Sheet)", company, extracted_at)
 
     log("  Excel: 현금흐름표...")
     ws_cf = wb.create_sheet("Cash Flow")
-    cf_key_row = _write_canonical_statement(
+    _write_canonical_statement(
         ws_cf, CF_LAYOUT, year_data, valid_years,
         "현금흐름표 (Cash Flow)", company, extracted_at,
         fcf_by_year=fcf_by_year)
 
     # ── Financial Metrics ──
-    log("  Excel: Financial Metrics (수식 포함)...")
+    log("  Excel: Financial Metrics...")
     ws_m = wb.create_sheet("Financial Metrics")
+    metrics_raw = pd.DataFrame(year_data).T
+    metrics_raw.index.name = "year"
+    metrics_df = calc_metrics(metrics_raw)  # index=지표(한글), columns=year(int)
 
-    _write_metrics_sheet(
-        ws_m, year_data, valid_years, company, extracted_at,
-        is_sheet_name="Income Statement",
-        bs_sheet_name="Balance Sheet",
-        cf_sheet_name="Cash Flow",
-        is_key_row=is_key_row,
-        bs_key_row=bs_key_row,
-        cf_key_row=cf_key_row,
-    )
+    period_labels = [f"FY{yr}" for yr in valid_years]
+    metrics_values: dict[str, dict] = {label: {} for label in period_labels}
+    metrics_row_defs = []
+    for metric_name in metrics_df.index:
+        fmt = "pct" if "(%)" in metric_name else "day" if "(일)" in metric_name else "krw"
+        metrics_row_defs.append((metric_name, metric_name, "data", fmt))
+        for yr, period_label in zip(valid_years, period_labels):
+            val = metrics_df.loc[metric_name].get(yr)
+            if val is not None and not pd.isna(val):
+                metrics_values[period_label][metric_name] = float(val)
+
+    write_period_sheet(ws_m, "Financial Metrics", company, period_labels,
+                        metrics_row_defs, metrics_values, extracted_at)
 
     # ── SAP Value Proposition (선택) ──
     if include_sap_analysis:
