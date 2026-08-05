@@ -2,7 +2,7 @@
 IB-Style Excel Builder
  - KRW 단위 (백만원) 표기
  - 전체 계정 목록 (full line items)
- - Metrics 시트: 수식 컬럼 + Excel cell-reference 수식
+ - Metrics 시트: 계산이 끝난 숫자 값을 기록 (ADR 0025 — Excel 수식이 아님)
 """
 from __future__ import annotations
 
@@ -1369,7 +1369,10 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
         ("  Income Statement",   "손익계산서: 전체 계정"),
         ("  Balance Sheet",      "재무상태표: 전체 계정"),
         ("  Cash Flow",          "현금흐름표: 전체 계정"),
-        ("  Financial Metrics",  "23개 재무지표 (수식 포함)"),
+        # Deliberately no hardcoded metric count (it drifts — ADR 0021 added
+        # ten) and no "수식 포함" claim: ADR 0025 writes literal computed
+        # values, not live Excel formulas.
+        ("  Financial Metrics",  "재무지표 (계산된 값)"),
     ]
 
     for i, (k, v) in enumerate(rows, 4):

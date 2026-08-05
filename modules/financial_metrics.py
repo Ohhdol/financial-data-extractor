@@ -1,6 +1,7 @@
 """
 Financial Metrics Calculator
-23개 지표 계산 (SAP 분석용)
+확장된 재무지표 계산 (SAP 분석용). 지표 목록은 calc_metrics()가 실제로
+반환하는 행이 유일한 출처 — 개수를 여기 하드코딩하면 곧 어긋난다.
 """
 from __future__ import annotations
 
