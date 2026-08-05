@@ -14,6 +14,7 @@ import json
 import os
 from datetime import datetime
 
+import modules.dart_client as dart_client_module
 from modules.dart_client import (
     fetch_listed_corp_codes, sample_listed_companies, DART_ACCOUNT_MAP,
     extract_dart,
@@ -47,20 +48,46 @@ def _get_anthropic_key() -> str:
 
 def _evaluate_proposal_against_golden(proposed_concept: str, label: str,
                                        golden: dict, dart_api_key: str) -> dict:
-    """Simulates adding `label` as a candidate for `proposed_concept` by
-    checking whether any golden-dataset company's raw disclosure contains
-    this label under that concept's statement type, then re-diffs that
-    company's extraction. This is a lightweight simulation, not a full
-    DART_ACCOUNT_MAP mutation — it never touches dart_client.py."""
-    mismatches_total = []
-    for company_name, entry in golden.items():
-        year = entry["year"]
-        result = extract_dart(dart_api_key, entry["corp_code"], company_name, year, year,
-                               log=lambda *a, **k: None)
-        actual = result.get("year_data", {}).get(year, {})
-        mismatches = diff_extraction(actual, entry["expected"])
-        mismatches_total.extend(mismatches)
-    return {"passed": len(mismatches_total) == 0, "mismatches": mismatches_total}
+    """Simulates actually applying this proposal: temporarily splices `label`
+    into DART_ACCOUNT_MAP[proposed_concept]'s candidate list (mutating the
+    module-level dict in `modules.dart_client` in place, since extract_dart()
+    reads that global directly — not a local copy), re-runs the golden-dataset
+    extraction/diff loop with it applied, then restores the original candidate
+    list in a `finally` block so the splice never outlives this call and never
+    touches dart_client.py on disk (ADR 0015: never writes to DART_ACCOUNT_MAP
+    means never persists a change to the source file — this in-memory
+    splice-then-restore is exactly how "simulate applying it" is implemented).
+
+    If `proposed_concept` isn't an existing DART_ACCOUNT_MAP key (a malformed
+    or hallucinated LLM proposal), this doesn't crash — it reports a failed
+    simulation instead so one bad proposal doesn't abort the whole discovery
+    run."""
+    account_map = dart_client_module.DART_ACCOUNT_MAP
+    if proposed_concept not in account_map:
+        return {
+            "passed": False,
+            "mismatches": [{
+                "key": "proposed_concept",
+                "actual": proposed_concept,
+                "expected": "a valid DART_ACCOUNT_MAP key",
+            }],
+        }
+
+    original_candidates = list(account_map[proposed_concept])
+    try:
+        if label not in account_map[proposed_concept]:
+            account_map[proposed_concept] = original_candidates + [label]
+        mismatches_total = []
+        for company_name, entry in golden.items():
+            year = entry["year"]
+            result = extract_dart(dart_api_key, entry["corp_code"], company_name, year, year,
+                                   log=lambda *a, **k: None)
+            actual = result.get("year_data", {}).get(year, {})
+            mismatches = diff_extraction(actual, entry["expected"])
+            mismatches_total.extend(mismatches)
+        return {"passed": len(mismatches_total) == 0, "mismatches": mismatches_total}
+    finally:
+        account_map[proposed_concept] = original_candidates
 
 
 def write_review_file(proposals_with_evals: list[dict], output_path: str) -> None:
