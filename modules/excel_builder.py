@@ -1542,7 +1542,14 @@ def build_excel(
     metrics_values: dict[str, dict] = {label: {} for label in period_labels}
     metrics_row_defs = []
     for metric_name in metrics_df.index:
-        fmt = "pct" if "(%)" in metric_name else "day" if "(일)" in metric_name else "krw"
+        if "(%)" in metric_name:
+            fmt = "pct"
+        elif "(일)" in metric_name:
+            fmt = "day"
+        elif "(x)" in metric_name:
+            fmt = "ratio"
+        else:
+            fmt = "krw"
         metrics_row_defs.append((metric_name, metric_name, "data", fmt))
         for key, period_label in zip(metrics_index_keys, period_labels):
             val = metrics_df.loc[metric_name].get(key)
