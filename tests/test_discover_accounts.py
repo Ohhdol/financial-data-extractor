@@ -33,6 +33,41 @@ def test_write_review_file_includes_proposal_and_evals_result(tmp_path):
     assert "이상한계정" in content
 
 
+def test_write_review_file_renders_not_verified_for_passed_none(tmp_path):
+    """An unverified proposal (empty golden dataset) must not render as [PASS]
+    — "not verified" reading as "verified OK" defeats the inline evals check."""
+    proposals = [
+        {"label": "특수영업수익", "proposed_concept": "revenue",
+         "confidence_note": "likely revenue variant",
+         "evals_result": {"passed": None, "mismatches": [],
+                          "note": "no golden dataset — not verified"}},
+    ]
+    out_path = tmp_path / "review.md"
+    write_review_file(proposals, str(out_path))
+    content = out_path.read_text(encoding="utf-8")
+    assert "[NOT VERIFIED]" in content
+    assert "[PASS]" not in content
+    assert "[FAIL]" not in content
+    assert "no golden dataset" in content
+
+
+def test_evaluate_proposal_returns_not_verified_for_empty_golden():
+    """Zero golden companies means zero diff iterations, which used to yield
+    len(mismatches_total) == 0 -> passed True. It must report `None` instead."""
+    result = _evaluate_proposal_against_golden("revenue", "특수매출", {}, "fake-key")
+    assert result["passed"] is None
+    assert result["mismatches"] == []
+    assert "golden" in result.get("note", "")
+
+
+def test_evaluate_proposal_empty_golden_checked_before_concept_validity():
+    """Even a bogus concept reports 'not verified' rather than a fabricated
+    FAIL when there's no dataset to verify against — neither answer is earned,
+    but 'not verified' is the honest one."""
+    result = _evaluate_proposal_against_golden("no_such_concept", "아무거나", {}, "fake-key")
+    assert result["passed"] is None
+
+
 def _golden_with_unmapped_revenue_row():
     """Golden dataset expecting revenue=1000.0, backed by a fake DART raw row
     whose account_nm ('특수매출') is NOT in the default DART_ACCOUNT_MAP —

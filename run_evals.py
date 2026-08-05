@@ -38,6 +38,15 @@ def run_evals(api_key: str, golden_path: str, log=print) -> list[dict]:
 
 
 def _print_report(reports: list[dict]) -> bool:
+    # An empty golden dataset produces zero reports. Printing nothing and
+    # exiting 0 reads as "everything passed" when in fact nothing was checked
+    # — say so out loud (evals/golden_dataset.json ships empty by design;
+    # populating it is a manual task).
+    if not reports:
+        print("⚠ golden dataset is empty — nothing was verified")
+        print("  Populate evals/golden_dataset.json before relying on this check.")
+        return False
+
     all_passed = True
     for r in reports:
         if r["mismatches"]:
