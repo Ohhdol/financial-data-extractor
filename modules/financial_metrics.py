@@ -170,8 +170,59 @@ def calc_metrics(metrics_raw: pd.DataFrame) -> pd.DataFrame:
         # 매출 대비 유형자산활용율 = PP&E / Revenue × 100 (자본집약도)
         d["유형자산활용율(%)"] = _pct(_safe_div(ppe, rev))
 
+        gross_profit = g("gross_profit")
+        if gross_profit is None and rev is not None and cogs is not None:
+            gross_profit = rev - cogs
+        d["매출총이익률(%)"] = _pct(_safe_div(gross_profit, rev))
+        d["순이익률(%)"] = _pct(_safe_div(ni, rev))
+
+        dda = g("dda")
+        ebitda = (op_in + dda) if (op_in is not None and dda is not None) else None
+        d["EBITDA"] = ebitda
+        d["EBITDA마진(%)"] = _pct(_safe_div(ebitda, rev))
+
+        stockholders_equity = g("stockholders_equity")
+        d["ROE(%)"] = _pct(_safe_div(ttm_ni, stockholders_equity))
+
+        total_liabilities = g("total_liabilities")
+        d["부채비율(%)"] = _pct(_safe_div(total_liabilities, stockholders_equity))
+
+        current_assets = g("current_assets")
+        current_liabilities = g("current_liabilities")
+        d["유동비율(%)"] = _pct(_safe_div(current_assets, current_liabilities))
+
+        interest_expense = g("interest_expense")
+        ratio = _safe_div(op_in, interest_expense)
+        d["이자보상배율(x)"] = round(ratio, 2) if ratio is not None else None
+
+        d["CapEx집약도(%)"] = _pct(_safe_div(capex, rev))
+
+        rd_expense = g("rd_expense")
+        d["R&D집약도(%)"] = _pct(_safe_div(rd_expense, rev))
+
+        long_term_debt = g("long_term_debt")
+        short_term_debt = g("short_term_debt")
+        cash = g("cash")
+        if long_term_debt is not None or short_term_debt is not None:
+            d["순차입금"] = (long_term_debt or 0) + (short_term_debt or 0) - (cash or 0)
+        else:
+            d["순차입금"] = None
+
         results[period] = d
 
     out = pd.DataFrame(results)
     out.index.name = "지표"
     return out
+
+
+def calc_ttm_ebitda(metrics_raw: pd.DataFrame, period) -> Optional[float]:
+    """TTM EBITDA = TTM operating_income + TTM dda. Annual mode: that period's
+    own EBITDA (ttm_value degenerates to single-period lookup). Used by the
+    minimal price lookup (ADR 0022) for EV/EBITDA — kept separate from
+    calc_metrics()'s per-period EBITDA row, which stays single-quarter for
+    display (like FCF), not TTM."""
+    op_in = ttm_value(metrics_raw, period, "operating_income")
+    dda = ttm_value(metrics_raw, period, "dda")
+    if op_in is None or dda is None:
+        return None
+    return op_in + dda
