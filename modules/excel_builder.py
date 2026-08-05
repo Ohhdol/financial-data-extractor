@@ -1576,12 +1576,19 @@ def build_excel(
             market_cap = market_cap_data["price"] * market_cap_data["shares_outstanding"]
             net_debt_row = metrics_df.loc["순차입금"] if "순차입금" in metrics_df.index else None
             net_debt = float(net_debt_row.get(latest_index_key)) \
-                if net_debt_row is not None and net_debt_row.get(latest_index_key) is not None else None
+                if net_debt_row is not None and net_debt_row.get(latest_index_key) is not None \
+                and not pd.isna(net_debt_row.get(latest_index_key)) else None
             if ttm_ebitda and net_debt is not None:
                 ev = market_cap + net_debt  # all three terms (market_cap, net_debt, ttm_ebitda) are raw KRW — ratio is scale-invariant, no conversion needed
                 ev_ebitda = ev / ttm_ebitda if ttm_ebitda else None
-                snapshot_label = f"시가총액 산정일: {extracted_at[:10]}"
-                snapshot_values = {"ev_ebitda_snapshot": round(ev_ebitda, 2)} if ev_ebitda else None
+                # Gate label and values on the exact same condition (ADR 0024): a
+                # genuine ev_ebitda == 0.0 must still render the snapshot column
+                # (truthy `if ev_ebitda` would wrongly treat 0.0 as "missing" and
+                # produce a label with no values — an all-"–" trailing column,
+                # which ADR 0024 requires be omitted entirely, not left blank).
+                if ev_ebitda is not None:
+                    snapshot_label = f"시가총액 산정일: {extracted_at[:10]}"
+                    snapshot_values = {"ev_ebitda_snapshot": round(ev_ebitda, 2)}
 
     if snapshot_values:
         metrics_row_defs.append(("ev_ebitda_snapshot", "EV/EBITDA", "data", "ratio"))
