@@ -124,3 +124,37 @@ def test_write_period_sheet_subtotal_row_writes_bold_label_and_values():
     # Verify subtotal values are written correctly
     assert ws.cell(row=subtotal_row, column=2).value == 400.0
     assert ws.cell(row=subtotal_row, column=3).value == 550.0
+
+
+def test_write_period_sheet_renders_snapshot_column_when_provided():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [
+        ("revenue", "매출액", "total", "krw"),
+        ("ev_ebitda", "EV/EBITDA", "data", "ratio"),
+    ]
+    values = {"FY2020": {"revenue": 1000.0}, "FY2021": {"revenue": 1200.0}}
+    write_period_sheet(
+        ws, "Metrics", "회사", ["FY2020", "FY2021"], row_defs, values, "2026-08-05",
+        snapshot_label="시가총액 산정일: 2026-08-05",
+        snapshot_values={"ev_ebitda": 8.4},
+    )
+    header_row = [c.value for c in ws[2]]
+    assert "시가총액 산정일: 2026-08-05" in header_row
+    # ev_ebitda is row 4 (row 3 = revenue); snapshot col is last column (4)
+    assert ws.cell(row=4, column=4).value == 8.4
+    # revenue row's snapshot cell must stay blank — revenue isn't a snapshot metric
+    assert ws.cell(row=3, column=4).value in (None, "–")
+
+
+def test_write_period_sheet_omits_snapshot_column_when_label_is_none():
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [("revenue", "매출액", "total", "krw")]
+    values = {"FY2020": {"revenue": 1000.0}}
+    write_period_sheet(
+        ws, "Metrics", "회사", ["FY2020"], row_defs, values, "2026-08-05",
+        snapshot_label=None, snapshot_values=None,
+    )
+    # only 1 period column + label column = 2 total columns; nothing in column 3
+    assert ws.cell(row=2, column=3).value is None

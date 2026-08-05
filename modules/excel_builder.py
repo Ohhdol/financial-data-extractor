@@ -489,6 +489,8 @@ def write_period_sheet(
     values: dict[str, dict],
     extracted_at: str,
     unit_label: str = "단위: 백만원",
+    snapshot_label: Optional[str] = None,
+    snapshot_values: Optional[dict] = None,
 ) -> None:
     """Generic table writer: opaque period-label columns, minimal uniform style.
 
@@ -498,7 +500,8 @@ def write_period_sheet(
     (no key lookup). fmt selects the number format for that row's cells.
     """
     _no_gridlines(ws)
-    n_cols = 1 + len(period_labels)
+    has_snapshot = snapshot_label is not None
+    n_cols = 1 + len(period_labels) + (1 if has_snapshot else 0)
 
     _row_height(ws, 1, 22)
     _merge_fill(ws, 1, 1, n_cols, f"{title}  |  {company}  |  {unit_label}",
@@ -507,6 +510,10 @@ def write_period_sheet(
     _s(ws, 2, 1, "계정과목", font=F_HDR, fill=FILL_NAVY_MID, align=AL, border=B_SECT)
     for j, label in enumerate(period_labels):
         _s(ws, 2, 2 + j, label, font=F_HDR, fill=FILL_NAVY_MID, align=AR, border=B_SECT)
+    if has_snapshot:
+        snap_col = 2 + len(period_labels)
+        _s(ws, 2, snap_col, snapshot_label, font=F_HDR, fill=FILL_NAVY_MID,
+           align=AR, border=B_SECT)
 
     r = 3
     for (key, label, row_type, fmt) in row_defs:
@@ -531,15 +538,24 @@ def write_period_sheet(
             if val is None:
                 _s(ws, r, col, "–", font=F_SMALL, border=border, align=AC)
             else:
-                num_font = F_BOLD if is_bold else \
-                    (F_NUM_NEG if val < 0 else F_NUM)
+                num_font = F_BOLD if is_bold else (F_NUM_NEG if val < 0 else F_NUM)
                 _s(ws, r, col, val, font=num_font, border=border,
+                   align=AR, fmt=_ROW_FMT.get(fmt, FMT_KRW))
+
+        if has_snapshot:
+            snap_val = (snapshot_values or {}).get(key) if key else None
+            if snap_val is None:
+                _s(ws, r, snap_col, "–", font=F_SMALL, border=border, align=AC)
+            else:
+                _s(ws, r, snap_col, snap_val, font=F_NUM, border=border,
                    align=AR, fmt=_ROW_FMT.get(fmt, FMT_KRW))
         r += 1
 
     ws.column_dimensions["A"].width = 36
     for j in range(len(period_labels)):
         ws.column_dimensions[get_column_letter(2 + j)].width = 16
+    if has_snapshot:
+        ws.column_dimensions[get_column_letter(snap_col)].width = 20
     ws.freeze_panes = ws.cell(row=3, column=2)
 
 
