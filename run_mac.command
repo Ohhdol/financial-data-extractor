@@ -1,16 +1,16 @@
 #!/bin/bash
 # ─────────────────────────────────────────────────────────────
-#  SAP Financial Data Extractor — Mac Launcher
+#  Financial Data Extractor — Mac Launcher
 #  이 파일을 더블클릭하면 앱이 실행됩니다.
 # ─────────────────────────────────────────────────────────────
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$DIR"
 
-echo -e "\033]0;SAP Financial Data Extractor\007"
+echo -e "\033]0;Financial Data Extractor\007"
 echo ""
 echo "================================================="
-echo "  SAP Financial Data Extractor — 시작 중..."
+echo "  Financial Data Extractor — 시작 중..."
 echo "================================================="
 echo ""
 
