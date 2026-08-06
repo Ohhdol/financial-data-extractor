@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 > nul
-title SAP Financial Data Extractor
+title Financial Data Extractor
 
 echo.
 echo =================================================
-echo   SAP Financial Data Extractor -- 시작 중...
+echo   Financial Data Extractor -- 시작 중...
 echo =================================================
 echo.
 
