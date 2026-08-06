@@ -850,6 +850,7 @@ class App(tk.Tk):
                 log                  = self._log,
                 include_sap_analysis = self.sap_var.get(),
                 price_lookup_identifier = price_lookup_identifier,
+                requested_years      = list(range(start_year, end_year + 1)),
             )
         except Exception as e:
             self._log(f"❌ Excel 생성 실패: {e}", "err")
