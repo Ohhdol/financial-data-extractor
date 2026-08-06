@@ -74,6 +74,25 @@ def test_write_period_sheet_pct_row_uses_pct_number_format():
     assert "%" in ws.cell(row=3, column=2).number_format
 
 
+def test_write_period_sheet_pct_format_does_not_double_scale():
+    """Regression test: calc_metrics()'s _pct() already multiplies values by
+    100 (e.g. 61.02 meaning "61.02%"). If the pct number format is Excel's
+    native '%' format code (unquoted), Excel multiplies by 100 AGAIN on
+    display, turning 61.02 into "6102.0%". The format must quote the "%"
+    literal instead so the stored value is shown as-is."""
+    wb = Workbook()
+    ws = wb.active
+    row_defs = [("cost_ratio", "원가비율", "data", "pct")]
+    values = {"FY2020": {"cost_ratio": 61.02}}
+    write_period_sheet(ws, "IS", "회사", ["FY2020"], row_defs, values, "2026-08-05")
+    cell = ws.cell(row=3, column=2)
+    assert cell.value == 61.02
+    assert '"%"' in cell.number_format, (
+        f"pct format must quote the % literal, not use Excel's "
+        f"auto-multiplying percent code — got: {cell.number_format!r}"
+    )
+
+
 def test_write_period_sheet_section_row_writes_bold_label_no_data_cells():
     wb = Workbook()
     ws = wb.active
