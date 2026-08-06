@@ -346,6 +346,25 @@ def _val(raw: str) -> Optional[float]:
         return None
 
 
+# Some DART filers disclose these as negative in certain years/reports even
+# though they are always cost/expense magnitudes — verified against real
+# data: 한국투자증권's FY2025 report shows 판매비와관리비 as -1,374,251,321,182
+# while the SAME company's FY2023/FY2024 reports show the SAME line item
+# positive (956,018,108,030 / 1,179,828,562,406). Not a real sign change,
+# just a presentation inconsistency — normalized to a magnitude at the
+# extraction layer so every consumer of year_data (Financial Metrics'
+# calc_metrics, and any canonical-layout display for EDGAR/quarterly) sees a
+# consistent sign. income_tax is deliberately excluded: a negative income
+# tax figure is a real, legitimate tax benefit (e.g. Samsung Electronics
+# FY2022/2023), not a presentation inconsistency. This does NOT affect the
+# raw IS/BS/CF sheets in excel_builder.py, which read raw_by_year directly
+# and show DART's disclosed value exactly as filed, sign included.
+EXPENSE_MAGNITUDE_KEYS = frozenset({
+    "cogs", "sga", "rd_expense", "restructuring", "impairment",
+    "other_op_expense", "interest_expense",
+})
+
+
 def extract_dart(
     api_key: str,
     corp_code: str,
@@ -507,6 +526,10 @@ def extract_dart(
             metrics.pop("_sga_selling", None)
             metrics.pop("_sga_admin",   None)
 
+        for key in EXPENSE_MAGNITUDE_KEYS:
+            if metrics.get(key) is not None:
+                metrics[key] = abs(metrics[key])
+
         year_data[year] = metrics
 
         # 원시 데이터 (구분별 전체 계정)
@@ -572,6 +595,9 @@ def _fetch_cumulative_report(api_key: str, corp_code: str, year: int,
                         break
             if found:
                 break
+    for key in EXPENSE_MAGNITUDE_KEYS:
+        if metrics.get(key) is not None:
+            metrics[key] = abs(metrics[key])
     return metrics
 
 

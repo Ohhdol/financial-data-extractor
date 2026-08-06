@@ -58,3 +58,59 @@ def test_extract_dart_matches_samsung_style_fx_effect_label(monkeypatch):
     )
     metrics = result["year_data"][2024]
     assert metrics["fx_effect"] == 4821010000000.0
+
+
+def _response_with_sga(sga_amount: str):
+    return {
+        "status": "000",
+        "list": [
+            {"sj_div": "IS", "account_nm": "매출액", "thstrm_amount": "1000000000"},
+            {"sj_div": "IS", "account_nm": "매출원가", "thstrm_amount": "600000000"},
+            {"sj_div": "IS", "account_nm": "판매비와관리비", "thstrm_amount": sga_amount},
+            {"sj_div": "BS", "account_nm": "자산총계", "thstrm_amount": "5000000000"},
+        ],
+    }
+
+
+def test_extract_dart_normalizes_expense_sign_flip_across_years(monkeypatch):
+    """Regression test: 한국투자증권's real DART disclosure (verified against
+    production data) shows 판매비와관리비 as positive in FY2024
+    (1,179,828,562,406) but negative in FY2025 (-1,374,251,321,182) for the
+    exact same line item — a filer-side presentation inconsistency, not a
+    real sign change. This bug previously only got "fixed" at the Excel
+    display layer (excel_builder.py's _write_canonical_statement), which
+    left Financial Metrics (built from extract_dart's year_data directly,
+    never touching that display-layer function) still showing the raw,
+    unnormalized negative value. The fix belongs at the source."""
+    def fake_get(url, params, retries=3):
+        year = params.get("bsns_year")
+        if year == "2024":
+            return _response_with_sga("1179828562406")
+        return _response_with_sga("-1374251321182")
+
+    monkeypatch.setattr(dart_client, "_get", fake_get)
+    result = dart_client.extract_dart(
+        "fake-key", "corp", "한국투자증권", 2024, 2025, log=lambda *a, **k: None
+    )
+    assert result["year_data"][2024]["sga"] == 1179828562406.0
+    assert result["year_data"][2025]["sga"] == 1374251321182.0  # abs() normalized
+
+
+def test_extract_dart_income_tax_negative_value_not_normalized(monkeypatch):
+    """income_tax must NOT be normalized — a negative value is a real,
+    legitimate tax benefit (verified against Samsung Electronics FY2022/2023
+    real data), not a presentation inconsistency like sga/cogs."""
+    def fake_get(url, params, retries=3):
+        return {
+            "status": "000",
+            "list": [
+                {"sj_div": "IS", "account_nm": "매출액", "thstrm_amount": "1000000000"},
+                {"sj_div": "IS", "account_nm": "법인세비용", "thstrm_amount": "-50000000"},
+            ],
+        }
+
+    monkeypatch.setattr(dart_client, "_get", fake_get)
+    result = dart_client.extract_dart(
+        "fake-key", "corp", "삼성전자", 2022, 2022, log=lambda *a, **k: None
+    )
+    assert result["year_data"][2022]["income_tax"] == -50000000.0
