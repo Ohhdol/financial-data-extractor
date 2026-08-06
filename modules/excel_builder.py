@@ -1345,9 +1345,11 @@ def _write_sap_sheet(ws, analysis: dict, extracted_at: str):
 
 
 # ─────────────────────────────────────────────────────────────────
-# Raw Data 시트 — DART 원본 계정을 캐노니컬 레이아웃과 무관하게 전부 나열.
-# 매핑 실패/업종별 계정 불일치(증권사 등)로 canonical IS/BS/CF 표에서 빠지는
-# 계정도 여기서는 절대 누락되지 않는다 — 완전성이 목적이므로 정렬/서식 없음.
+# IS/BS/CF 원본 시트 — DART가 공시한 계정을 캐노니컬 레이아웃 매핑 없이,
+# 연도별로 있는 그대로 나열한다 ("복사 붙이기" 방식). 계정명을 연도 간에
+# 정렬/매칭하려는 시도를 하지 않으므로, 업종별 계정 불일치(증권사 등)나
+# 공시 포맷 변경으로 데이터가 빠지는 일이 없다. 서식은 최소한으로 —
+# 완전성이 우선이라는 명시적 요청에 따른 것.
 # ─────────────────────────────────────────────────────────────────
 
 def _parse_dart_amount(raw) -> Optional[float]:
@@ -1360,22 +1362,13 @@ def _parse_dart_amount(raw) -> Optional[float]:
         return None
 
 
-def _write_raw_data_sheet(ws, company: str, raw_by_year: dict, extracted_at: str):
-    _no_gridlines(ws)
-    _row_height(ws, 1, 34)
-    _merge_fill(ws, 1, 1, 4, "Raw Data (DART 공시 원본 — 미가공 전체 계정)",
-                _F(14, True, C_WHITE), FILL_NAVY, AL)
-    _row_height(ws, 2, 18)
-    _merge_fill(ws, 2, 1, 4, f"{company}  |  추출: {extracted_at}",
-                _F(10, False, C_WHITE), FILL_NAVY_MID, AL)
-    _row_height(ws, 3, 6)
-
-    header_row = 4
-    for col, h in enumerate(["구분", "연도", "계정명", "금액 (원)"], 1):
-        c = ws.cell(row=header_row, column=col, value=h)
-        c.font = _F(10, True, C_WHITE)
-        c.fill = FILL_NAVY_MID
-        c.alignment = AC
+def _write_raw_statement_sheet(ws, statement_key: str, title: str, company: str,
+                                raw_by_year: dict, extracted_at: str):
+    ws.cell(row=1, column=1,
+            value=f"{company}  |  {title}  |  DART 공시 원본 (미가공)  |  추출: {extracted_at}")
+    ws.cell(row=2, column=1, value="연도")
+    ws.cell(row=2, column=2, value="계정명")
+    ws.cell(row=2, column=3, value="금액 (원)")
 
     def _ord_key(row):
         try:
@@ -1383,30 +1376,22 @@ def _write_raw_data_sheet(ws, company: str, raw_by_year: dict, extracted_at: str
         except (TypeError, ValueError):
             return 0
 
-    r = header_row + 1
+    r = 3
     for year in sorted(raw_by_year.keys()):
-        stmts = raw_by_year[year]
-        for stmt_type in ("IS", "BS", "CF"):
-            for row in sorted(stmts.get(stmt_type) or [], key=_ord_key):
-                account_nm = (row.get("account_nm") or "").strip()
-                if not account_nm:
-                    continue
-                amount = _parse_dart_amount(row.get("thstrm_amount"))
-                ws.cell(row=r, column=1, value=stmt_type).alignment = AC
-                ws.cell(row=r, column=2, value=f"FY{year}").alignment = AC
-                ws.cell(row=r, column=3, value=account_nm)
-                amt_cell = ws.cell(row=r, column=4, value=amount)
-                amt_cell.number_format = "#,##0"
-                if r % 2 == 0:
-                    for col in range(1, 5):
-                        ws.cell(row=r, column=col).fill = FILL_STRIPE
-                r += 1
+        entries = (raw_by_year[year] or {}).get(statement_key) or []
+        for row in sorted(entries, key=_ord_key):
+            account_nm = (row.get("account_nm") or "").strip()
+            if not account_nm:
+                continue
+            ws.cell(row=r, column=1, value=f"FY{year}")
+            ws.cell(row=r, column=2, value=account_nm)
+            ws.cell(row=r, column=3, value=_parse_dart_amount(row.get("thstrm_amount")))
+            r += 1
 
-    ws.column_dimensions["A"].width = 8
-    ws.column_dimensions["B"].width = 10
-    ws.column_dimensions["C"].width = 42
-    ws.column_dimensions["D"].width = 20
-    ws.freeze_panes = f"A{header_row + 1}"
+    ws.column_dimensions["A"].width = 10
+    ws.column_dimensions["B"].width = 42
+    ws.column_dimensions["C"].width = 20
+    ws.freeze_panes = "A3"
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -1416,7 +1401,7 @@ def _write_raw_data_sheet(ws, company: str, raw_by_year: dict, extracted_at: str
 def _write_cover(ws, company: str, region: str, currency_original: str,
                  krw_rate: float, valid_years: list[int], extracted_at: str,
                  missing_years: Optional[list[int]] = None,
-                 has_raw_data: bool = False):
+                 raw_statements: bool = False):
     _no_gridlines(ws)
     _row_height(ws, 1, 34)
     _merge_fill(ws, 1, 1, 4, "Financial Data Extractor",
@@ -1439,19 +1424,18 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
     if missing_years:
         years_str = ", ".join(f"FY{y}" for y in sorted(missing_years))
         rows.append(("⚠ 데이터 없음", f"{years_str} — 공시된 재무제표 없음 (요청 기간 중 일부)"))
+    stmt_desc = "DART 공시 원본 계정 (미가공, 매핑 없음)" if raw_statements else "전체 계정"
     rows += [
         ("",              ""),
         ("시트 구성",        ""),
-        ("  Income Statement",   "손익계산서: 전체 계정"),
-        ("  Balance Sheet",      "재무상태표: 전체 계정"),
-        ("  Cash Flow",          "현금흐름표: 전체 계정"),
+        ("  Income Statement",   f"손익계산서: {stmt_desc}"),
+        ("  Balance Sheet",      f"재무상태표: {stmt_desc}"),
+        ("  Cash Flow",          f"현금흐름표: {stmt_desc}"),
+        # Deliberately no hardcoded metric count (it drifts — ADR 0021 added
+        # ten) and no "수식 포함" claim: ADR 0025 writes literal computed
+        # values, not live Excel formulas.
+        ("  Financial Metrics",  "재무지표 (계산된 값, 카테고리별 정리)"),
     ]
-    if has_raw_data:
-        rows.append(("  Raw Data", "DART 공시 원본 전체 계정 (미가공, 매핑 무관)"))
-    # Deliberately no hardcoded metric count (it drifts — ADR 0021 added
-    # ten) and no "수식 포함" claim: ADR 0025 writes literal computed
-    # values, not live Excel formulas.
-    rows.append(("  Financial Metrics",  "재무지표 (계산된 값)"))
 
     for i, (k, v) in enumerate(rows, 4):
         is_blank   = (k == "")
@@ -1536,6 +1520,39 @@ def _write_canonical_statement(ws, layout, period_data, period_labels, title,
 
 
 # ─────────────────────────────────────────────────────────────────
+# Financial Metrics — industry-standard categorization (equity research /
+# credit analysis convention: Scale → Profitability → Growth → Working
+# Capital/Efficiency → Leverage & Liquidity → Cash Flow → Valuation).
+# Every metric calc_metrics() can produce must appear in exactly one
+# category here; any future metric added there without a matching entry
+# still renders (see "기타" fallback in build_excel) rather than vanishing.
+# ─────────────────────────────────────────────────────────────────
+
+METRIC_CATEGORIES: list[tuple[str, list[str]]] = [
+    ("손익 규모 (Scale)", [
+        "매출", "매출원가", "판관비", "영업이익", "EBITDA", "당기순이익",
+    ]),
+    ("수익성 (Profitability)", [
+        "매출총이익률(%)", "원가비율(%)", "판관비율(%)", "영업이익률(%)",
+        "EBITDA마진(%)", "순이익률(%)", "ROE(%)", "ROA(%)",
+    ]),
+    ("성장성 (Growth)", [
+        "매출성장률(%)",
+    ]),
+    ("운전자본 및 효율성 (Working Capital & Efficiency)", [
+        "매출채권", "매입채무", "재고자산", "유형자산",
+        "DSO(일)", "DPO(일)", "DIO(일)", "CCC(일)", "유형자산활용율(%)",
+    ]),
+    ("재무안정성 (Leverage & Liquidity)", [
+        "자산총계", "순차입금", "부채비율(%)", "유동비율(%)", "이자보상배율(x)",
+    ]),
+    ("현금흐름 및 투자 (Cash Flow & Investment)", [
+        "FCF", "FCF비율(%)", "CapEx집약도(%)", "R&D집약도(%)",
+    ]),
+]
+
+
+# ─────────────────────────────────────────────────────────────────
 # Main entry point
 # ─────────────────────────────────────────────────────────────────
 
@@ -1606,43 +1623,51 @@ def build_excel(
     # surface it on Cover instead of leaving silent blank rows downstream.
     missing_years = (sorted(set(requested_years) - set(valid_years))
                       if requested_years and not is_quarterly else None)
+    # DART annual mode: write IS/BS/CF as raw, unmapped account dumps instead
+    # of the canonical layout, so no account is ever dropped for not matching
+    # a fixed row — the case that matters for industries (e.g. securities
+    # firms) whose accounts don't fit the canonical layout, and for years
+    # whose disclosure format changed (e.g. no single aggregate revenue
+    # line). extract_dart_quarterly doesn't produce raw_by_year, and EDGAR
+    # has no equivalent raw-account structure, so both keep the canonical
+    # layout — it's the only data available for them.
+    use_raw_statements = bool(raw_by_year_dart) and not is_quarterly
+
     _write_cover(ws_cover, company, region, currency_original,
                  krw_rate, cover_years, extracted_at,
                  missing_years=missing_years,
-                 has_raw_data=bool(raw_by_year_dart) and not is_quarterly)
+                 raw_statements=use_raw_statements)
 
-    # ── IS / BS / CF (unified canonical layout, both regions) ──
     log("  Excel: 손익계산서...")
     ws_is = wb.create_sheet("Income Statement")
-    _write_canonical_statement(
-        ws_is, IS_LAYOUT, period_data, period_labels,
-        "손익계산서 (Income Statement)", company, extracted_at)
+    if use_raw_statements:
+        _write_raw_statement_sheet(ws_is, "IS", "손익계산서 (Income Statement)",
+                                    company, raw_by_year_dart, extracted_at)
+    else:
+        _write_canonical_statement(
+            ws_is, IS_LAYOUT, period_data, period_labels,
+            "손익계산서 (Income Statement)", company, extracted_at)
 
     log("  Excel: 재무상태표...")
     ws_bs = wb.create_sheet("Balance Sheet")
-    _write_canonical_statement(
-        ws_bs, BS_LAYOUT, period_data, period_labels,
-        "재무상태표 (Balance Sheet)", company, extracted_at)
+    if use_raw_statements:
+        _write_raw_statement_sheet(ws_bs, "BS", "재무상태표 (Balance Sheet)",
+                                    company, raw_by_year_dart, extracted_at)
+    else:
+        _write_canonical_statement(
+            ws_bs, BS_LAYOUT, period_data, period_labels,
+            "재무상태표 (Balance Sheet)", company, extracted_at)
 
     log("  Excel: 현금흐름표...")
     ws_cf = wb.create_sheet("Cash Flow")
-    _write_canonical_statement(
-        ws_cf, CF_LAYOUT, period_data, period_labels,
-        "현금흐름표 (Cash Flow)", company, extracted_at,
-        fcf_by_year_by_label=fcf_by_year_by_label)
-
-    # ── Raw Data (DART annual mode only — extract_dart_quarterly doesn't
-    # produce raw_by_year, and EDGAR has no equivalent raw-account dump) ──
-    # Every account DART disclosed, regardless of whether the canonical
-    # IS/BS/CF layout above had a matching row for it. This is the fallback
-    # for industries (e.g. securities firms) whose account structure doesn't
-    # fit the canonical layout, and for years whose disclosure format changed
-    # (e.g. no single aggregate revenue/COGS line) — nothing here is silently
-    # dropped just because it didn't map cleanly.
-    if raw_by_year_dart and not is_quarterly:
-        log("  Excel: Raw Data (원본 계정 전체)...")
-        ws_raw = wb.create_sheet("Raw Data")
-        _write_raw_data_sheet(ws_raw, company, raw_by_year_dart, extracted_at)
+    if use_raw_statements:
+        _write_raw_statement_sheet(ws_cf, "CF", "현금흐름표 (Cash Flow)",
+                                    company, raw_by_year_dart, extracted_at)
+    else:
+        _write_canonical_statement(
+            ws_cf, CF_LAYOUT, period_data, period_labels,
+            "현금흐름표 (Cash Flow)", company, extracted_at,
+            fcf_by_year_by_label=fcf_by_year_by_label)
 
     # ── Financial Metrics ──
     log("  Excel: Financial Metrics...")
@@ -1663,17 +1688,17 @@ def build_excel(
     metrics_raw.index.name = "year"
     metrics_df = calc_metrics(metrics_raw)  # index=지표(한글), columns=year(int) for annual
 
-    metrics_values: dict[str, dict] = {label: {} for label in period_labels}
-    metrics_row_defs = []
-    for metric_name in metrics_df.index:
+    def _metric_fmt(metric_name: str) -> str:
         if "(%)" in metric_name:
-            fmt = "pct"
-        elif "(일)" in metric_name:
-            fmt = "day"
-        elif "(x)" in metric_name:
-            fmt = "ratio"
-        else:
-            fmt = "krw"
+            return "pct"
+        if "(일)" in metric_name:
+            return "day"
+        if "(x)" in metric_name:
+            return "ratio"
+        return "krw"
+
+    def _add_metric_row(metrics_row_defs, metrics_values, metric_name):
+        fmt = _metric_fmt(metric_name)
         metrics_row_defs.append((metric_name, metric_name, "data", fmt))
         for key, period_label in zip(metrics_index_keys, period_labels):
             val = metrics_df.loc[metric_name].get(key)
@@ -1682,6 +1707,34 @@ def build_excel(
                 if fmt == "krw":
                     val = val / UNIT_DIVISOR
                 metrics_values[period_label][metric_name] = val
+
+    metrics_values: dict[str, dict] = {label: {} for label in period_labels}
+    metrics_row_defs = []
+    available = set(metrics_df.index)
+    categorized: set[str] = set()
+    first_section = True
+    for category_label, metric_names in METRIC_CATEGORIES:
+        present = [m for m in metric_names if m in available]
+        if not present:
+            continue
+        if not first_section:
+            metrics_row_defs.append((None, "", "blank", "krw"))
+        first_section = False
+        metrics_row_defs.append((None, category_label, "section", "krw"))
+        for metric_name in present:
+            categorized.add(metric_name)
+            _add_metric_row(metrics_row_defs, metrics_values, metric_name)
+
+    # Defensive fallback: a metric calc_metrics() produces but that isn't
+    # listed in METRIC_CATEGORIES still renders here rather than silently
+    # vanishing from the sheet.
+    leftover = [m for m in metrics_df.index if m not in categorized]
+    if leftover:
+        if not first_section:
+            metrics_row_defs.append((None, "", "blank", "krw"))
+        metrics_row_defs.append((None, "기타 (Other)", "section", "krw"))
+        for metric_name in leftover:
+            _add_metric_row(metrics_row_defs, metrics_values, metric_name)
 
     snapshot_label = None
     snapshot_values = None
@@ -1725,6 +1778,8 @@ def build_excel(
                     snapshot_values = {"ev_ebitda_snapshot": round(ev_ebitda, 2)}
 
     if snapshot_values:
+        metrics_row_defs.append((None, "", "blank", "krw"))
+        metrics_row_defs.append((None, "밸류에이션 (Valuation)", "section", "krw"))
         metrics_row_defs.append(("ev_ebitda_snapshot", "EV/EBITDA", "data", "ratio"))
 
     write_period_sheet(ws_m, "Financial Metrics", company, period_labels,

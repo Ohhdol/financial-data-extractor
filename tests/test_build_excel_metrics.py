@@ -90,3 +90,42 @@ def test_build_excel_interest_coverage_uses_ratio_format_not_pct():
         row_labels = {ws.cell(row=r, column=1).value: r for r in range(1, ws.max_row + 1)}
         r = row_labels["이자보상배율(x)"]
         assert ws.cell(row=r, column=2).number_format == "0.0x"
+
+
+def test_build_excel_metrics_sheet_groups_metrics_into_industry_categories(tmp_path):
+    """Financial Metrics must be organized into standard equity-research/
+    credit-analysis categories (Scale, Profitability, Growth, Efficiency,
+    Leverage, Cash Flow) with bold section headers, rather than one flat
+    list — every metric still appears, just grouped for readability."""
+    year_data = {
+        2020: {"revenue": 1_000_000_000.0, "cogs": 600_000_000.0, "sga": 100_000_000.0,
+               "operating_income": 200_000_000.0, "net_income": 150_000_000.0,
+               "total_assets": 5_000_000_000.0, "operating_cashflow": 220_000_000.0,
+               "capex": -50_000_000.0, "accounts_receivable": 80_000_000.0,
+               "accounts_payable": 40_000_000.0, "inventory": 60_000_000.0},
+    }
+    path = build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="테스트", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2020],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+    )
+    wb = load_workbook(path)
+    ws = wb["Financial Metrics"]
+    row_labels = [ws.cell(row=r, column=1).value for r in range(1, ws.max_row + 1)]
+
+    section_headers = ["손익 규모 (Scale)", "수익성 (Profitability)", "성장성 (Growth)",
+                        "운전자본 및 효율성 (Working Capital & Efficiency)",
+                        "재무안정성 (Leverage & Liquidity)",
+                        "현금흐름 및 투자 (Cash Flow & Investment)"]
+    for header in section_headers:
+        assert header in row_labels, f"missing section header: {header}"
+
+    # every metric still present under its section, order preserved (Scale first)
+    assert row_labels.index("손익 규모 (Scale)") < row_labels.index("매출")
+    assert row_labels.index("매출") < row_labels.index("수익성 (Profitability)")
+    assert "매출총이익률(%)" in row_labels
+    assert "부채비율(%)" in row_labels
+
+    # no EV/EBITDA snapshot requested here (no price_lookup_identifier) —
+    # the Valuation section must not appear with nothing to show
+    assert "밸류에이션 (Valuation)" not in row_labels
