@@ -8,6 +8,11 @@ import main
 def test_run_passes_stock_code_as_price_lookup_identifier(monkeypatch, tmp_path):
     captured = {}
 
+    # _run's DART branch calls _save_config({"dart_api_key": ...}) on success —
+    # must be mocked, not just left unmocked, or this test would write the
+    # literal "test-key" string over the real ~/.financial_extractor.json,
+    # destroying the user's actual saved DART API key.
+    monkeypatch.setattr(main, "_save_config", lambda data: None)
     monkeypatch.setattr(main, "fetch_corp_list", lambda key, log: {"삼성전자": "00126380"})
     monkeypatch.setattr(main, "search_company", lambda cm, name: [("삼성전자", "00126380")])
     monkeypatch.setattr(main, "extract_dart", lambda *a, **k: {
@@ -40,6 +45,7 @@ def test_run_degrades_gracefully_when_fetch_stock_codes_raises(monkeypatch, tmp_
     principle ("rather than erroring out the whole extraction")."""
     captured = {}
 
+    monkeypatch.setattr(main, "_save_config", lambda data: None)
     monkeypatch.setattr(main, "fetch_corp_list", lambda key, log: {"삼성전자": "00126380"})
     monkeypatch.setattr(main, "search_company", lambda cm, name: [("삼성전자", "00126380")])
 
