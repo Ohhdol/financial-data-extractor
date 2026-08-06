@@ -1345,12 +1345,78 @@ def _write_sap_sheet(ws, analysis: dict, extracted_at: str):
 
 
 # ─────────────────────────────────────────────────────────────────
+# Raw Data 시트 — DART 원본 계정을 캐노니컬 레이아웃과 무관하게 전부 나열.
+# 매핑 실패/업종별 계정 불일치(증권사 등)로 canonical IS/BS/CF 표에서 빠지는
+# 계정도 여기서는 절대 누락되지 않는다 — 완전성이 목적이므로 정렬/서식 없음.
+# ─────────────────────────────────────────────────────────────────
+
+def _parse_dart_amount(raw) -> Optional[float]:
+    cleaned = str(raw or "").replace(",", "").replace(" ", "").strip()
+    if not cleaned or cleaned in ("-", "—"):
+        return None
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
+def _write_raw_data_sheet(ws, company: str, raw_by_year: dict, extracted_at: str):
+    _no_gridlines(ws)
+    _row_height(ws, 1, 34)
+    _merge_fill(ws, 1, 1, 4, "Raw Data (DART 공시 원본 — 미가공 전체 계정)",
+                _F(14, True, C_WHITE), FILL_NAVY, AL)
+    _row_height(ws, 2, 18)
+    _merge_fill(ws, 2, 1, 4, f"{company}  |  추출: {extracted_at}",
+                _F(10, False, C_WHITE), FILL_NAVY_MID, AL)
+    _row_height(ws, 3, 6)
+
+    header_row = 4
+    for col, h in enumerate(["구분", "연도", "계정명", "금액 (원)"], 1):
+        c = ws.cell(row=header_row, column=col, value=h)
+        c.font = _F(10, True, C_WHITE)
+        c.fill = FILL_NAVY_MID
+        c.alignment = AC
+
+    def _ord_key(row):
+        try:
+            return int(row.get("ord") or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    r = header_row + 1
+    for year in sorted(raw_by_year.keys()):
+        stmts = raw_by_year[year]
+        for stmt_type in ("IS", "BS", "CF"):
+            for row in sorted(stmts.get(stmt_type) or [], key=_ord_key):
+                account_nm = (row.get("account_nm") or "").strip()
+                if not account_nm:
+                    continue
+                amount = _parse_dart_amount(row.get("thstrm_amount"))
+                ws.cell(row=r, column=1, value=stmt_type).alignment = AC
+                ws.cell(row=r, column=2, value=f"FY{year}").alignment = AC
+                ws.cell(row=r, column=3, value=account_nm)
+                amt_cell = ws.cell(row=r, column=4, value=amount)
+                amt_cell.number_format = "#,##0"
+                if r % 2 == 0:
+                    for col in range(1, 5):
+                        ws.cell(row=r, column=col).fill = FILL_STRIPE
+                r += 1
+
+    ws.column_dimensions["A"].width = 8
+    ws.column_dimensions["B"].width = 10
+    ws.column_dimensions["C"].width = 42
+    ws.column_dimensions["D"].width = 20
+    ws.freeze_panes = f"A{header_row + 1}"
+
+
+# ─────────────────────────────────────────────────────────────────
 # 커버 시트
 # ─────────────────────────────────────────────────────────────────
 
 def _write_cover(ws, company: str, region: str, currency_original: str,
                  krw_rate: float, valid_years: list[int], extracted_at: str,
-                 missing_years: Optional[list[int]] = None):
+                 missing_years: Optional[list[int]] = None,
+                 has_raw_data: bool = False):
     _no_gridlines(ws)
     _row_height(ws, 1, 34)
     _merge_fill(ws, 1, 1, 4, "Financial Data Extractor",
@@ -1379,11 +1445,13 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
         ("  Income Statement",   "손익계산서: 전체 계정"),
         ("  Balance Sheet",      "재무상태표: 전체 계정"),
         ("  Cash Flow",          "현금흐름표: 전체 계정"),
-        # Deliberately no hardcoded metric count (it drifts — ADR 0021 added
-        # ten) and no "수식 포함" claim: ADR 0025 writes literal computed
-        # values, not live Excel formulas.
-        ("  Financial Metrics",  "재무지표 (계산된 값)"),
     ]
+    if has_raw_data:
+        rows.append(("  Raw Data", "DART 공시 원본 전체 계정 (미가공, 매핑 무관)"))
+    # Deliberately no hardcoded metric count (it drifts — ADR 0021 added
+    # ten) and no "수식 포함" claim: ADR 0025 writes literal computed
+    # values, not live Excel formulas.
+    rows.append(("  Financial Metrics",  "재무지표 (계산된 값)"))
 
     for i, (k, v) in enumerate(rows, 4):
         is_blank   = (k == "")
@@ -1540,7 +1608,8 @@ def build_excel(
                       if requested_years and not is_quarterly else None)
     _write_cover(ws_cover, company, region, currency_original,
                  krw_rate, cover_years, extracted_at,
-                 missing_years=missing_years)
+                 missing_years=missing_years,
+                 has_raw_data=bool(raw_by_year_dart) and not is_quarterly)
 
     # ── IS / BS / CF (unified canonical layout, both regions) ──
     log("  Excel: 손익계산서...")
@@ -1561,6 +1630,19 @@ def build_excel(
         ws_cf, CF_LAYOUT, period_data, period_labels,
         "현금흐름표 (Cash Flow)", company, extracted_at,
         fcf_by_year_by_label=fcf_by_year_by_label)
+
+    # ── Raw Data (DART annual mode only — extract_dart_quarterly doesn't
+    # produce raw_by_year, and EDGAR has no equivalent raw-account dump) ──
+    # Every account DART disclosed, regardless of whether the canonical
+    # IS/BS/CF layout above had a matching row for it. This is the fallback
+    # for industries (e.g. securities firms) whose account structure doesn't
+    # fit the canonical layout, and for years whose disclosure format changed
+    # (e.g. no single aggregate revenue/COGS line) — nothing here is silently
+    # dropped just because it didn't map cleanly.
+    if raw_by_year_dart and not is_quarterly:
+        log("  Excel: Raw Data (원본 계정 전체)...")
+        ws_raw = wb.create_sheet("Raw Data")
+        _write_raw_data_sheet(ws_raw, company, raw_by_year_dart, extracted_at)
 
     # ── Financial Metrics ──
     log("  Excel: Financial Metrics...")
