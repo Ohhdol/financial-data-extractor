@@ -17,6 +17,10 @@ import yaml
 from openpyxl import Workbook
 from modules.financial_metrics import calc_metrics, calc_ttm_ebitda
 from modules import price_lookup
+# EXPENSE_MAGNITUDE_KEYS is normalized to abs() at the source in
+# extract_dart() for DART annual data — this import matters only for
+# EDGAR/quarterly data, which don't go through that normalization.
+from modules.dart_client import EXPENSE_MAGNITUDE_KEYS as _EXPENSE_MAGNITUDE_KEYS
 from openpyxl.styles import (
     Alignment, Border, Font, PatternFill, Side
 )
@@ -1454,20 +1458,6 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
 
     ws.column_dimensions["A"].width = 24
     ws.column_dimensions["B"].width = 52
-
-
-# Some DART filers disclose these as negative in certain years/reports even
-# though they are always cost/expense magnitudes — verified against real
-# data: 한국투자증권's FY2025 report shows 이자비용/판매비와관리비/매출원가
-# as negative while the SAME company's FY2024 report shows the SAME line
-# items positive. Normalized to a magnitude so expense rows don't flip sign
-# year-to-year for one company. income_tax is deliberately excluded: a
-# negative income tax figure is a real, legitimate tax benefit (e.g.
-# Samsung Electronics FY2022/2023), not a presentation inconsistency.
-_EXPENSE_MAGNITUDE_KEYS = frozenset({
-    "cogs", "sga", "rd_expense", "restructuring", "impairment",
-    "other_op_expense", "interest_expense",
-})
 
 
 def _write_canonical_statement(ws, layout, period_data, period_labels, title,
