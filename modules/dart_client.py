@@ -28,6 +28,7 @@ STATEMENT_TYPE_FOR_KEY: dict[str, str] = {
     "ppe": "BS", "total_assets": "BS", "total_liabilities": "BS",
     "total_equity_and_liabilities": "BS", "stockholders_equity": "BS",
     "current_assets": "BS", "current_liabilities": "BS",
+    "short_term_investments": "BS", "accrued_liabilities": "BS",
     "long_term_debt": "BS", "short_term_debt": "BS", "cash": "BS",
     "retained_earnings": "BS", "goodwill": "BS", "intangible_assets": "BS",
     "operating_cashflow": "CF", "investing_cashflow": "CF",
@@ -135,6 +136,8 @@ DART_ACCOUNT_MAP = {
     ],
     "current_assets": ["유동자산"],
     "current_liabilities": ["유동부채"],
+    "short_term_investments": ["단기금융상품", "단기금융자산", "단기투자자산"],
+    "accrued_liabilities": ["미지급비용", "미지급 비용"],
     "long_term_debt": [
         "장기차입금", "장기부채", "비유동차입금", "장기금융부채",
         "비유동성 차입금", "장기성차입금", "사채및장기차입금",
@@ -177,6 +180,8 @@ DART_ACCOUNT_MAP = {
         "현금및현금성자산의환율변동효과", "현금및현금성자산의 환율변동효과",
         "환율변동효과", "환율변동으로인한현금변동",
         "외화환산으로인한현금및현금성자산변동",
+        # 삼성전자 등 일부 기업은 "현금및현금성자산" 대신 "현금"으로만 표기
+        "외화환산으로인한현금의변동", "외화환산으로 인한 현금의 변동",
     ],
     "net_change_in_cash": [
         "현금및현금성자산의증가", "현금및현금성자산의감소",
@@ -416,6 +421,8 @@ def extract_dart(
             "stockholders_equity": bs_rows,
             "current_assets":      bs_rows,
             "current_liabilities": bs_rows,
+            "short_term_investments": bs_rows,
+            "accrued_liabilities": bs_rows,
             "long_term_debt":      bs_rows,
             "short_term_debt":     bs_rows,
             "cash":                bs_rows,
