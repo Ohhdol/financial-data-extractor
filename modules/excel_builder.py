@@ -1398,6 +1398,20 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
     ws.column_dimensions["B"].width = 52
 
 
+# Some DART filers disclose these as negative in certain years/reports even
+# though they are always cost/expense magnitudes — verified against real
+# data: 한국투자증권's FY2025 report shows 이자비용/판매비와관리비/매출원가
+# as negative while the SAME company's FY2024 report shows the SAME line
+# items positive. Normalized to a magnitude so expense rows don't flip sign
+# year-to-year for one company. income_tax is deliberately excluded: a
+# negative income tax figure is a real, legitimate tax benefit (e.g.
+# Samsung Electronics FY2022/2023), not a presentation inconsistency.
+_EXPENSE_MAGNITUDE_KEYS = frozenset({
+    "cogs", "sga", "rd_expense", "restructuring", "impairment",
+    "other_op_expense", "interest_expense",
+})
+
+
 def _write_canonical_statement(ws, layout, period_data, period_labels, title,
                                 company, extracted_at, fcf_by_year_by_label=None):
     """period_data: {period_label: {key: raw_krw_value}}. period_labels already
@@ -1428,6 +1442,8 @@ def _write_canonical_statement(ws, layout, period_data, period_labels, title,
                 if raw is None:
                     rev = period_vals.get("revenue")
                     cogs = period_vals.get("cogs")
+                    if cogs is not None:
+                        cogs = abs(cogs)
                     raw = (rev - cogs) if (rev is not None and cogs is not None) else None
                     if raw is not None:
                         values[period_label][key] = raw / UNIT_DIVISOR
@@ -1437,6 +1453,8 @@ def _write_canonical_statement(ws, layout, period_data, period_labels, title,
                     continue
             else:
                 raw = period_vals.get(key)
+                if raw is not None and key in _EXPENSE_MAGNITUDE_KEYS:
+                    raw = abs(raw)
             if raw is not None:
                 values[period_label][key] = raw if key in PER_SHARE_KEYS else raw / UNIT_DIVISOR
 

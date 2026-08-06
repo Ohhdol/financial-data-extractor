@@ -53,3 +53,53 @@ def test_build_excel_income_statement_has_correct_revenue_value(tmp_path):
     # revenue is the first data row (row 3); values are in KRW millions (UNIT_DIVISOR)
     assert ws.cell(row=3, column=2).value == 1000.0  # 1_000_000_000 / 1_000_000
     assert ws.cell(row=3, column=3).value == 1200.0
+
+
+def test_build_excel_normalizes_expense_sign_flip_across_years(tmp_path):
+    """Regression test: 한국투자증권's real DART disclosures show cogs/sga as
+    POSITIVE in FY2024 but NEGATIVE in FY2025 for the exact same line items —
+    a filer-side presentation inconsistency, not a real sign change. Without
+    normalization this made expense rows flip sign year-to-year for one
+    company. Both years must render as the same positive magnitude."""
+    year_data = {
+        2024: {"revenue": 1_000_000_000.0, "cogs": 600_000_000.0,
+               "sga": 100_000_000.0, "operating_income": 200_000_000.0,
+               "net_income": 150_000_000.0, "total_assets": 5_000_000_000.0},
+        2025: {"revenue": 1_100_000_000.0, "cogs": -650_000_000.0,
+               "sga": -110_000_000.0, "operating_income": 220_000_000.0,
+               "net_income": 160_000_000.0, "total_assets": 5_200_000_000.0},
+    }
+    path = build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="한국투자증권", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2024, 2025],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+    )
+    wb = load_workbook(path)
+    ws = wb["Income Statement"]
+    # row 4 = cogs, row 7 = sga (per IS_LAYOUT ordering); column 2 = FY2024, column 3 = FY2025
+    assert ws.cell(row=4, column=1).value.startswith("매출원가")
+    assert ws.cell(row=4, column=2).value == 600.0
+    assert ws.cell(row=4, column=3).value == 650.0  # abs(-650_000_000) / 1_000_000
+    assert ws.cell(row=7, column=1).value.startswith("판매비와관리비")
+    assert ws.cell(row=7, column=2).value == 100.0
+    assert ws.cell(row=7, column=3).value == 110.0  # abs(-110_000_000) / 1_000_000
+
+
+def test_build_excel_income_tax_negative_value_not_normalized(tmp_path):
+    """income_tax is deliberately excluded from sign normalization — a
+    negative value is a legitimate tax benefit (verified against Samsung
+    Electronics FY2022/2023 real data), not a presentation inconsistency."""
+    year_data = {
+        2022: {"revenue": 1_000_000_000.0, "income_tax": -50_000_000.0,
+               "net_income": 150_000_000.0, "total_assets": 5_000_000_000.0},
+    }
+    path = build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="삼성전자", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2022],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+    )
+    wb = load_workbook(path)
+    ws = wb["Income Statement"]
+    row = next(r for r in range(3, 20)
+               if (ws.cell(row=r, column=1).value or "").startswith("법인세비용 "))
+    assert ws.cell(row=row, column=2).value == -50.0
