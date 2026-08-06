@@ -91,7 +91,11 @@ FILL_NONE      = PatternFill("none")
 
 # ── 숫자 포맷 ─────────────────────────────────────────────────────
 FMT_KRW   = '#,##0'            # ₩ 표기는 헤더에, 셀 값은 숫자로
-FMT_PCT   = '0.0%'
+# calc_metrics()'s _pct() already multiplies by 100 (returns e.g. 61.02 for
+# "61.02%"), so this must NOT be Excel's native '%' format code (which
+# multiplies by 100 again on display, turning 61.02 into "6102.0%"). This is
+# a literal quoted suffix — displays the stored value as-is with "%" appended.
+FMT_PCT   = '0.00"%"'
 FMT_PCT1  = '0.00%'
 FMT_DAY   = '0.0"일"'
 FMT_RATIO = '0.0x'
