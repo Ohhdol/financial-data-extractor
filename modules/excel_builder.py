@@ -1349,7 +1349,8 @@ def _write_sap_sheet(ws, analysis: dict, extracted_at: str):
 # ─────────────────────────────────────────────────────────────────
 
 def _write_cover(ws, company: str, region: str, currency_original: str,
-                 krw_rate: float, valid_years: list[int], extracted_at: str):
+                 krw_rate: float, valid_years: list[int], extracted_at: str,
+                 missing_years: Optional[list[int]] = None):
     _no_gridlines(ws)
     _row_height(ws, 1, 34)
     _merge_fill(ws, 1, 1, 4, "Financial Data Extractor",
@@ -1368,6 +1369,11 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
         ("표시 단위",        "백만원 (KRW Millions) / EPS: 원본통화 주당"),
         ("추출 일시",        extracted_at),
         ("데이터 출처",      "DART OpenAPI / SEC EDGAR XBRL"),
+    ]
+    if missing_years:
+        years_str = ", ".join(f"FY{y}" for y in sorted(missing_years))
+        rows.append(("⚠ 데이터 없음", f"{years_str} — 공시된 재무제표 없음 (요청 기간 중 일부)"))
+    rows += [
         ("",              ""),
         ("시트 구성",        ""),
         ("  Income Statement",   "손익계산서: 전체 계정"),
@@ -1479,6 +1485,9 @@ def build_excel(
     quarterly_data: Optional[dict[tuple[int, int], dict]] = None,
     quarterly_periods: Optional[list[tuple[int, int]]] = None,
     price_lookup_identifier: Optional[str] = None,
+    requested_years: Optional[list[int]] = None,  # full originally-requested
+                                                    # range, for the Cover
+                                                    # "missing years" warning
 ) -> str:
     if log is None:
         log = print
@@ -1524,8 +1533,14 @@ def build_excel(
     # display; for quarterly mode, derive the covered years from
     # quarterly_periods rather than crashing on an empty valid_years=[].
     cover_years = sorted({y for (y, _q) in quarterly_periods}) if is_quarterly else valid_years
+    # Annual mode only: a requested year with no disclosed statements is a
+    # real DART/EDGAR data gap (e.g. company not yet listed), not a bug —
+    # surface it on Cover instead of leaving silent blank rows downstream.
+    missing_years = (sorted(set(requested_years) - set(valid_years))
+                      if requested_years and not is_quarterly else None)
     _write_cover(ws_cover, company, region, currency_original,
-                 krw_rate, cover_years, extracted_at)
+                 krw_rate, cover_years, extracted_at,
+                 missing_years=missing_years)
 
     # ── IS / BS / CF (unified canonical layout, both regions) ──
     log("  Excel: 손익계산서...")

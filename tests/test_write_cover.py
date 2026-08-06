@@ -42,3 +42,29 @@ def test_write_cover_metrics_description_makes_no_false_formula_claim():
     assert "23개" not in joined, (
         "don't hardcode a metric count on the Cover sheet — it drifts"
     )
+
+
+def test_write_cover_shows_missing_years_warning():
+    """When a requested year has no disclosed DART/EDGAR data (a real gap,
+    not a bug), Cover must surface it instead of leaving silent blank rows
+    downstream in every other sheet — the user's explicit ask after finding
+    unexplained blanks in a real 한국투자증권 output: '예외 처리 좀 해줘.
+    다음 비슷해도 같은 상황 안나오게끔'."""
+    wb = Workbook()
+    ws = wb.active
+    _write_cover(ws, "회사", "K", "KRW", 1.0, [2023, 2024, 2025], "2026-08-06",
+                 missing_years=[2020, 2021, 2022])
+    all_values = [str(c.value) for row in ws.iter_rows() for c in row if c.value]
+    warning_row = [v for v in all_values if "데이터 없음" in v]
+    assert warning_row, "missing years must produce a visible warning row on Cover"
+    joined = " ".join(all_values)
+    assert "FY2020" in joined and "FY2021" in joined and "FY2022" in joined
+
+
+def test_write_cover_no_warning_when_no_years_missing():
+    wb = Workbook()
+    ws = wb.active
+    _write_cover(ws, "회사", "K", "KRW", 1.0, [2023, 2024, 2025], "2026-08-06",
+                 missing_years=None)
+    all_values = [str(c.value) for row in ws.iter_rows() for c in row if c.value]
+    assert not any("데이터 없음" in v for v in all_values)

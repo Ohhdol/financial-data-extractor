@@ -103,3 +103,25 @@ def test_build_excel_income_tax_negative_value_not_normalized(tmp_path):
     row = next(r for r in range(3, 20)
                if (ws.cell(row=r, column=1).value or "").startswith("법인세비용 "))
     assert ws.cell(row=row, column=2).value == -50.0
+
+
+def test_build_excel_cover_flags_requested_years_with_no_data(tmp_path):
+    """extract_dart legitimately returns fewer valid_years than requested when
+    a company has no disclosures for some years (e.g. not yet listed). Cover
+    must say so — build_excel is responsible for diffing requested_years
+    against valid_years and passing the gap through to _write_cover."""
+    year_data = {2023: {"revenue": 1_000_000_000.0, "total_assets": 5_000_000_000.0}}
+    path = build_excel(
+        output_path=str(tmp_path / "out.xlsx"), company="테스트", region="K",
+        currency_original="KRW", year_data=year_data, valid_years=[2023],
+        raw_by_year_dart=None, krw_rate=1.0, log=lambda *a, **k: None,
+        requested_years=[2020, 2021, 2022, 2023],
+    )
+    wb = load_workbook(path)
+    ws = wb["Cover"]
+    all_values = [str(c.value) for row in ws.iter_rows() for c in row if c.value]
+    joined = " ".join(all_values)
+    assert "데이터 없음" in joined
+    warning_text = next(v for v in all_values if "FY2020" in v)
+    assert "FY2021" in warning_text and "FY2022" in warning_text
+    assert "FY2023" not in warning_text  # 2023 has real data — not part of the gap
