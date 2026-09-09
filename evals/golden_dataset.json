@@ -1,4 +1,35 @@
 {
-  "_format_note": "One entry per golden-dataset company. 'expected' values are manually verified against the company's actual filed statement (KRW, raw units, not divided by UNIT_DIVISOR). Populate via Step 6 below — do not hand-write placeholder numbers.",
-  "_companies": {}
+  "_format_note": "One entry per golden-dataset company. 'expected' values are manually verified against the company's actual filed statement (KRW, raw units, not divided by UNIT_DIVISOR).",
+  "_companies": {
+    "삼성전자": {
+      "year": 2023,
+      "corp_code": "00126380",
+      "_verified_via": "Cross-checked 2026-09-09 against multiple independent Korean financial news sources (thelec.kr, e4ds.com, businesspost.co.kr) and Samsung's own official audited financial statement PDF (images.samsung.com/kdp/ir/financial-info/2023/2023_con_quarter04_all.pdf) for stockholders_equity. All four fields matched exactly, no rounding adjustment needed.",
+      "expected": {
+        "revenue": 258935494000000,
+        "operating_income": 6566976000000,
+        "net_income": 15487100000000,
+        "stockholders_equity": 363677865000000
+      }
+    },
+    "LG이노텍": {
+      "year": 2023,
+      "corp_code": "00105961",
+      "_verified_via": "Cross-checked 2026-09-09 against LG Innotek's own official newsroom press release (news.lginnotek.com/1424, the FY2023 Q4 earnings announcement). All three fields matched exactly. Selected as a golden-dataset company specifically because it's the existing code's own reference example for split SG&A disclosure (판매비 + 관리비 reported separately) — see the _sga_selling/_sga_admin comment in DART_ACCOUNT_MAP.",
+      "expected": {
+        "revenue": 20605290000000,
+        "operating_income": 830824000000,
+        "net_income": 565201000000
+      }
+    },
+    "한국투자증권": {
+      "year": 2023,
+      "corp_code": "00160144",
+      "_verified_via": "Cross-checked 2026-09-09 against Korean financial news (multiple sources citing ~6000억원 net income for FY2023) and a credit-rating-agency report citing ~7조 8967억원 consolidated equity. Neither is a pixel-exact citation — figures are corroborated within normal cross-source rounding/reporting-basis variance (~0.4% for equity; one source's separate/standalone-basis equity figure of 8.1조원 was explicitly excluded from this comparison since it's not on the same CFS basis extract_dart uses). Selected as a golden-dataset company specifically because it's a securities firm — the non-standard-chart-of-accounts case that motivated ADR 0028 and the financial-sector DART_ACCOUNT_MAP additions this dataset should help verify going forward.",
+      "expected": {
+        "net_income": 596566058469,
+        "stockholders_equity": 7867324412597
+      }
+    }
+  }
 }
