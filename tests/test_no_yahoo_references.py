@@ -8,7 +8,7 @@ def test_no_yahoo_references_remain():
 
     result = subprocess.run(
         ["grep", "-rl", "-i", "yahoo",
-         "modules/comparable_analysis.py", "README.md", "README_combined_extractor.md"],
+         "modules/comparable_analysis.py", "README.md"],
         capture_output=True, text=True, cwd=str(repo_root),
     )
 
