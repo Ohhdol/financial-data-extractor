@@ -1,6 +1,6 @@
 # 0026: Unify DART and EDGAR onto the same canonical statement layout
 
-Status: Accepted
+Status: Superseded by [ADR 0028](0028-restore-dart-raw-dump-supersedes-0026.md) — DART annual mode's IS/BS/CF sheets went back to a raw-disclosure view; this ADR's decision (and its removed `_write_dart_raw_sheet`) no longer describes current behavior. Kept here for the reasoning history, including why the reversal isn't a rejection of the complexity concern this ADR raised — see 0028's Consequences.
 
 ## Context
 

@@ -66,6 +66,12 @@ AL = Alignment(horizontal="left",   vertical="center")
 AR = Alignment(horizontal="right",  vertical="center")
 AC = Alignment(horizontal="center", vertical="center")
 AL2 = Alignment(horizontal="left",  vertical="center", indent=2)  # 들여쓰기
+# Title bars are a single merged row of fixed width regardless of how long
+# the title text ends up (company name length, unit-label suffix, etc.) —
+# merged cells clip instead of overflowing into neighboring cells, unlike a
+# plain cell. shrink_to_fit guarantees the whole title stays on one line and
+# visible, whatever the combination of title/company/unit-label lengths.
+AL_TITLE = Alignment(horizontal="left", vertical="center", shrink_to_fit=True)
 
 # ── 테두리 ────────────────────────────────────────────────────────
 _thin  = Side(border_style="thin",   color=C_GREY_BORDER)
@@ -94,16 +100,20 @@ FILL_FORMULA   = _fill(C_FORMULA_BG)
 FILL_NONE      = PatternFill("none")
 
 # ── 숫자 포맷 ─────────────────────────────────────────────────────
-FMT_KRW   = '#,##0'            # ₩ 표기는 헤더에, 셀 값은 숫자로
+# ADR 0027: negative values render as parentheses (Excel format's second,
+# semicolon-separated branch) in addition to the existing red font — the
+# red font is still applied separately based on `val < 0` in
+# write_period_sheet, so this is additive, not a replacement.
+FMT_KRW   = '#,##0;(#,##0)'    # ₩ 표기는 헤더에, 셀 값은 숫자로
 # calc_metrics()'s _pct() already multiplies by 100 (returns e.g. 61.02 for
 # "61.02%"), so this must NOT be Excel's native '%' format code (which
 # multiplies by 100 again on display, turning 61.02 into "6102.0%"). This is
 # a literal quoted suffix — displays the stored value as-is with "%" appended.
-FMT_PCT   = '0.00"%"'
-FMT_PCT1  = '0.00%'
-FMT_DAY   = '0.0"일"'
-FMT_RATIO = '0.0x'
-FMT_EPS   = '#,##0.00'
+FMT_PCT   = '0.00"%";(0.00"%")'
+FMT_PCT1  = '0.00%;(0.00%)'
+FMT_DAY   = '0.0"일";(0.0"일")'
+FMT_RATIO = '0.0"x";(0.0"x")'
+FMT_EPS   = '#,##0.00;(#,##0.00)'
 
 UNIT_DIVISOR = 1_000_000   # 백만원 단위
 
@@ -154,6 +164,17 @@ def _row_height(ws, row: int, height: float):
     ws.row_dimensions[row].height = height
 
 
+def _apply_print_defaults(ws, last_row: int, last_col: int) -> None:
+    """Minimal print-safety baseline (ADR 0027 Phase 3): landscape, fit-to-
+    width, explicit print area. Deliberately does not set headers/footers or
+    repeat rows — out of scope this round."""
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.print_area = f"A1:{get_column_letter(last_col)}{last_row}"
+
+
 # ─────────────────────────────────────────────────────────────────
 # IS / BS / CF 레이아웃 정의
 # (key, label, row_type)
@@ -187,7 +208,7 @@ IS_LAYOUT = [
 ]
 
 BS_LAYOUT = [
-    (None,                "━━ ASSETS / 자산 ━━",             "section"),
+    (None,                "ASSETS / 자산",                    "section"),
     ("current_assets",    "유동자산 (Current Assets)",        "subtotal"),
     ("cash",              "  현금및현금성자산 (Cash)",          "indent"),
     ("short_term_investments", "  단기금융상품 (ST Invest.)",  "indent"),
@@ -206,7 +227,7 @@ BS_LAYOUT = [
     ("other_lt_assets",   "  기타비유동자산 (Other LT)",       "indent"),
     ("total_assets",      "자산총계 (Total Assets)",          "total"),
     (None,                "",                                "blank"),
-    (None,                "━━ LIABILITIES / 부채 ━━",        "section"),
+    (None,                "LIABILITIES / 부채",               "section"),
     ("current_liabilities","유동부채 (Current Liabilities)",  "subtotal"),
     ("accounts_payable",  "  매입채무 (Accounts Payable)",    "indent"),
     ("accrued_liabilities","  미지급비용 (Accrued Liab.)",     "indent"),
@@ -220,7 +241,7 @@ BS_LAYOUT = [
     ("other_lt_liabilities","  기타비유동부채 (Other LT)",     "indent"),
     ("total_liabilities", "부채총계 (Total Liabilities)",     "total"),
     (None,                "",                                "blank"),
-    (None,                "━━ EQUITY / 자본 ━━",             "section"),
+    (None,                "EQUITY / 자본",                    "section"),
     ("common_stock",      "자본금 (Common Stock)",            "indent"),
     ("apic",              "주식발행초과금 (APIC)",              "indent"),
     ("retained_earnings", "이익잉여금 (Retained Earnings)",   "indent"),
@@ -230,7 +251,7 @@ BS_LAYOUT = [
 ]
 
 CF_LAYOUT = [
-    (None,                "━━ OPERATING ACTIVITIES / 영업 ━━", "section"),
+    (None,                "OPERATING ACTIVITIES / 영업",       "section"),
     ("net_income",        "  당기순이익 (Net Income)",         "indent"),
     ("dda",               "  감가상각 (D&A)",                  "indent"),
     ("sbc",               "  주식보상비용 (SBC)",               "indent"),
@@ -241,7 +262,7 @@ CF_LAYOUT = [
     ("other_op_cf",       "  기타 영업활동 (Other)",            "indent"),
     ("operating_cashflow","영업활동현금흐름 (Operating CF)",     "total"),
     (None,                "",                                "blank"),
-    (None,                "━━ INVESTING ACTIVITIES / 투자 ━━","section"),
+    (None,                "INVESTING ACTIVITIES / 투자",       "section"),
     ("capex",             "  유형자산취득 (CapEx)",             "indent"),
     ("acquisitions",      "  사업인수 (Acquisitions)",          "indent"),
     ("purchases_investments","  투자자산취득 (Invest. Purch.)", "indent"),
@@ -249,7 +270,7 @@ CF_LAYOUT = [
     ("other_investing",   "  기타 투자활동 (Other)",            "indent"),
     ("investing_cashflow","투자활동현금흐름 (Investing CF)",     "total"),
     (None,                "",                                "blank"),
-    (None,                "━━ FINANCING ACTIVITIES / 재무 ━━","section"),
+    (None,                "FINANCING ACTIVITIES / 재무",       "section"),
     ("debt_issuance",     "  차입금 조달 (Debt Issued)",       "indent"),
     ("debt_repayment",    "  차입금 상환 (Debt Repaid)",        "indent"),
     ("dividends_paid",    "  배당금 지급 (Dividends)",          "indent"),
@@ -306,7 +327,7 @@ def write_period_sheet(
 
     _row_height(ws, 1, 22)
     _merge_fill(ws, 1, 1, n_cols, f"{title}  |  {company}  |  {unit_label}",
-                F_TITLE, FILL_NAVY, AL)
+                F_TITLE, FILL_NAVY, AL_TITLE)
 
     _s(ws, 2, 1, "계정과목", font=F_HDR, fill=FILL_NAVY_MID, align=AL, border=B_SECT)
     for j, label in enumerate(period_labels):
@@ -316,6 +337,16 @@ def write_period_sheet(
         _s(ws, 2, snap_col, snapshot_label, font=F_HDR, fill=FILL_NAVY_MID,
            align=AR, border=B_SECT)
 
+    # ADR 0027 (Phase 1 palette audit): FILL_STRIPE/FILL_SUBTOTAL/FILL_TOTAL/
+    # FILL_NAVY_LT and F_SECT/F_TOTAL/F_LABEL_IND were defined at module load
+    # but never applied here — this row loop previously rendered every
+    # total/subtotal/section row identically (bold black text + border only,
+    # no shading), and plain data rows had no zebra striping at all. Wiring
+    # up the existing constants (no new colors) restores the visual
+    # hierarchy the palette was designed for.
+    _ROW_BG = {"total": FILL_TOTAL, "subtotal": FILL_SUBTOTAL}
+    _ROW_LABEL_FONT = {"total": F_TOTAL, "subtotal": F_BOLD, "indent": F_LABEL_IND}
+
     r = 3
     for (key, label, row_type, fmt) in row_defs:
         if row_type == "blank":
@@ -324,31 +355,43 @@ def write_period_sheet(
             continue
 
         is_bold = row_type in ("total", "subtotal", "section")
-        label_font = F_BOLD if is_bold else F_LABEL
-        border = B_TOTAL if row_type == "total" else B_ROW
-
-        _s(ws, r, 1, label, font=label_font, border=border, align=AL)
+        border = B_TOTAL if row_type == "total" else B_SECT if row_type == "section" else B_ROW
 
         if row_type == "section":
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=n_cols)
+            _s(ws, r, 1, label, font=F_SECT, fill=FILL_NAVY_LT, border=border, align=AL)
+            for c in range(2, n_cols + 1):
+                _s(ws, r, c, fill=FILL_NAVY_LT, border=border)
             r += 1
             continue
+
+        # Zebra stripe for plain data/indent rows; total/subtotal rows get
+        # their own shading instead (no striping under a total bar).
+        fill = _ROW_BG.get(row_type) or (FILL_STRIPE if r % 2 == 0 else FILL_WHITE)
+        label_font = _ROW_LABEL_FONT.get(row_type, F_LABEL)
+
+        _s(ws, r, 1, label, font=label_font, fill=fill, border=border, align=AL)
 
         for j, period_label in enumerate(period_labels):
             col = 2 + j
             val = values.get(period_label, {}).get(key) if key else None
             if val is None:
-                _s(ws, r, col, "–", font=F_SMALL, border=border, align=AC)
+                _s(ws, r, col, "–", font=F_SMALL, fill=fill, border=border, align=AC)
             else:
-                num_font = F_BOLD if is_bold else (F_NUM_NEG if val < 0 else F_NUM)
-                _s(ws, r, col, val, font=num_font, border=border,
+                num_font = F_TOTAL if row_type == "total" else \
+                    F_BOLD if row_type == "subtotal" else \
+                    (F_NUM_NEG if val < 0 else F_NUM)
+                _s(ws, r, col, val, font=num_font, fill=fill, border=border,
                    align=AR, fmt=_ROW_FMT.get(fmt, FMT_KRW))
 
         if has_snapshot:
             snap_val = (snapshot_values or {}).get(key) if key else None
             if snap_val is None:
-                _s(ws, r, snap_col, "–", font=F_SMALL, border=border, align=AC)
+                _s(ws, r, snap_col, "–", font=F_SMALL, fill=fill, border=border, align=AC)
             else:
-                _s(ws, r, snap_col, snap_val, font=F_NUM, border=border,
+                snap_font = F_TOTAL if row_type == "total" else \
+                    F_BOLD if row_type == "subtotal" else F_NUM
+                _s(ws, r, snap_col, snap_val, font=snap_font, fill=fill, border=border,
                    align=AR, fmt=_ROW_FMT.get(fmt, FMT_KRW))
         r += 1
 
@@ -357,7 +400,11 @@ def write_period_sheet(
         ws.column_dimensions[get_column_letter(2 + j)].width = 16
     if has_snapshot:
         ws.column_dimensions[get_column_letter(snap_col)].width = 20
-    ws.freeze_panes = ws.cell(row=3, column=2)
+    # String coordinate, not ws.cell(...) — a section row (e.g. BS_LAYOUT's
+    # "ASSETS" banner) can land on row 3 and merges across column B, turning
+    # ws.cell(row=3, column=2) into a MergedCell that freeze_panes can't read.
+    ws.freeze_panes = "B3"
+    _apply_print_defaults(ws, last_row=r - 1, last_col=n_cols)
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -1368,11 +1415,17 @@ def _parse_dart_amount(raw) -> Optional[float]:
 
 def _write_raw_statement_sheet(ws, statement_key: str, title: str, company: str,
                                 raw_by_year: dict, extracted_at: str):
-    ws.cell(row=1, column=1,
-            value=f"{company}  |  {title}  |  DART 공시 원본 (미가공)  |  추출: {extracted_at}")
-    ws.cell(row=2, column=1, value="연도")
-    ws.cell(row=2, column=2, value="계정명")
-    ws.cell(row=2, column=3, value="금액 (원)")
+    """ADR 0027 (Phase 2, revised after visual review): pivoted to the same
+    accounts-as-rows / years-as-columns shape as canonical sheets, built by
+    delegating straight to write_period_sheet — same title bar, header,
+    zebra stripe, print defaults, and negative-number convention, with no
+    styling code duplicated. Every row is row_type "data": raw dump has no
+    semantic knowledge of which account is a total, and inventing that from
+    account_nm would reintroduce the misclassification risk this mode exists
+    to avoid (ADR 0027 §8). An account keeps the same row across years only
+    when DART discloses it under the exact same label; a label that changes
+    year to year lands as two separate rows — expected, since aligning those
+    would require the semantic mapping this mode deliberately doesn't have."""
 
     def _ord_key(row):
         try:
@@ -1380,22 +1433,39 @@ def _write_raw_statement_sheet(ws, statement_key: str, title: str, company: str,
         except (TypeError, ValueError):
             return 0
 
-    r = 3
+    period_labels = [f"FY{year}" for year in sorted(raw_by_year.keys())]
+    row_defs: list[tuple] = []
+    seen_accounts: set[str] = set()
+    values: dict[str, dict] = {label: {} for label in period_labels}
+
     for year in sorted(raw_by_year.keys()):
+        period_label = f"FY{year}"
         entries = (raw_by_year[year] or {}).get(statement_key) or []
         for row in sorted(entries, key=_ord_key):
             account_nm = (row.get("account_nm") or "").strip()
             if not account_nm:
                 continue
-            ws.cell(row=r, column=1, value=f"FY{year}")
-            ws.cell(row=r, column=2, value=account_nm)
-            ws.cell(row=r, column=3, value=_parse_dart_amount(row.get("thstrm_amount")))
-            r += 1
+            # "주당" (per-share, e.g. 기본주당이익/희석주당이익/주당배당금) is a
+            # units fact about the label, not a totals/semantics judgment call
+            # — unlike ADR 0027 §8's rejected "합계"/"총계" keyword matching,
+            # there's no plausible false positive here. Skipping the 백만원
+            # scale for these keeps the value correct instead of turning
+            # e.g. ₩15,200/주 into 0.0152.
+            is_per_share = "주당" in account_nm
+            if account_nm not in seen_accounts:
+                seen_accounts.add(account_nm)
+                row_defs.append((account_nm, account_nm, "data",
+                                  "eps" if is_per_share else "krw"))
+            amount = _parse_dart_amount(row.get("thstrm_amount"))
+            if amount is not None:
+                values[period_label][account_nm] = amount if is_per_share else amount / UNIT_DIVISOR
 
-    ws.column_dimensions["A"].width = 10
-    ws.column_dimensions["B"].width = 42
-    ws.column_dimensions["C"].width = 20
-    ws.freeze_panes = "A3"
+    # No "(미가공)" suffix here — Cover already explains "DART 공시 원본
+    # (미가공, 매핑 없음)" once, and repeating it on every statement sheet's
+    # title bar read as visual clutter. Falls through to write_period_sheet's
+    # default unit_label ("단위: 백만원"), same as canonical sheets.
+    write_period_sheet(ws, title, company, period_labels, row_defs, values,
+                        extracted_at)
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -1458,6 +1528,7 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
 
     ws.column_dimensions["A"].width = 24
     ws.column_dimensions["B"].width = 52
+    _apply_print_defaults(ws, last_row=3 + len(rows), last_col=4)
 
 
 def _write_canonical_statement(ws, layout, period_data, period_labels, title,
@@ -1604,6 +1675,7 @@ def build_excel(
     # ── Cover ──
     log("  Excel: Cover 시트...")
     ws_cover = wb.create_sheet("Cover")
+    ws_cover.sheet_properties.tabColor = C_NAVY
     # _write_cover still expects a list[int] of years for its "분석 기간" range
     # display; for quarterly mode, derive the covered years from
     # quarterly_periods rather than crashing on an empty valid_years=[].
@@ -1630,6 +1702,7 @@ def build_excel(
 
     log("  Excel: 손익계산서...")
     ws_is = wb.create_sheet("Income Statement")
+    ws_is.sheet_properties.tabColor = C_NAVY_MID
     if use_raw_statements:
         _write_raw_statement_sheet(ws_is, "IS", "손익계산서 (Income Statement)",
                                     company, raw_by_year_dart, extracted_at)
@@ -1640,6 +1713,7 @@ def build_excel(
 
     log("  Excel: 재무상태표...")
     ws_bs = wb.create_sheet("Balance Sheet")
+    ws_bs.sheet_properties.tabColor = C_NAVY_MID
     if use_raw_statements:
         _write_raw_statement_sheet(ws_bs, "BS", "재무상태표 (Balance Sheet)",
                                     company, raw_by_year_dart, extracted_at)
@@ -1650,6 +1724,7 @@ def build_excel(
 
     log("  Excel: 현금흐름표...")
     ws_cf = wb.create_sheet("Cash Flow")
+    ws_cf.sheet_properties.tabColor = C_NAVY_MID
     if use_raw_statements:
         _write_raw_statement_sheet(ws_cf, "CF", "현금흐름표 (Cash Flow)",
                                     company, raw_by_year_dart, extracted_at)
@@ -1662,6 +1737,7 @@ def build_excel(
     # ── Financial Metrics ──
     log("  Excel: Financial Metrics...")
     ws_m = wb.create_sheet("Financial Metrics")
+    ws_m.sheet_properties.tabColor = C_NAVY_LIGHT
     # calc_metrics() only recognizes an int/float-typed index (per-year rows);
     # its quarterly-awareness is a later plan's job (see brief). For annual
     # mode we therefore still build metrics_raw from year_data/valid_years

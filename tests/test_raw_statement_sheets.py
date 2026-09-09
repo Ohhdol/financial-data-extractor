@@ -46,19 +46,23 @@ def test_build_excel_writes_raw_dart_accounts_directly_into_is_bs_cf_sheets(tmp_
     )
     wb = load_workbook(path)
 
+    # ADR 0027: raw-dump amounts are unit-scaled to 백만원 for display
+    # consistency with every other sheet (e.g. 45,000,000원 -> 45.0), same as
+    # canonical-layout sheets — "미가공" means no semantic account mapping,
+    # not that units stay unconverted.
     is_values = [c.value for row in wb["Income Statement"].iter_rows() for c in row if c.value is not None]
     assert "순수수료손익" in is_values
     assert "순이자손익" in is_values
-    assert 45_000_000.0 in is_values
+    assert 45.0 in is_values
 
     bs_values = [c.value for row in wb["Balance Sheet"].iter_rows() for c in row if c.value is not None]
     assert "예수부채" in bs_values
     assert "위탁매매미수금" in bs_values
-    assert 900_000_000.0 in bs_values
+    assert 900.0 in bs_values
 
     cf_values = [c.value for row in wb["Cash Flow"].iter_rows() for c in row if c.value is not None]
     assert "영업활동현금흐름" in cf_values
-    assert 50_000_000.0 in cf_values
+    assert 50.0 in cf_values
 
     # no separate appendix sheet — the raw dump lives directly in IS/BS/CF
     assert "Raw Data" not in wb.sheetnames

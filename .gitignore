@@ -7,4 +7,6 @@ build/
 dist/
 *.spec
 .superpowers/
+.claude/
 proposed_account_map_changes_*.md
+Financial_Output/

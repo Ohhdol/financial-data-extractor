@@ -89,7 +89,9 @@ def test_build_excel_interest_coverage_uses_ratio_format_not_pct():
         ws = wb["Financial Metrics"]
         row_labels = {ws.cell(row=r, column=1).value: r for r in range(1, ws.max_row + 1)}
         r = row_labels["이자보상배율(x)"]
-        assert ws.cell(row=r, column=2).number_format == "0.0x"
+        # ADR 0027: ratio format gained a parenthesized-negative branch, but
+        # must still be the ratio format, not FMT_PCT.
+        assert ws.cell(row=r, column=2).number_format == '0.0"x";(0.0"x")'
 
 
 def test_build_excel_metrics_sheet_groups_metrics_into_industry_categories(tmp_path):
