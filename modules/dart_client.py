@@ -81,19 +81,48 @@ def format_quarter_label(year: int, quarter: int) -> str:
 
 
 # 표준 지표 계산용 계정명 매핑
+# ── Additions below marked "financial-sector 2026-09-09" came from
+# discover_accounts.py (ADR 0015) run against 13 non-standard-chart-of-
+# accounts filers (securities firms, bank holding cos, insurers, REITs) —
+# see proposed_account_map_changes_financial_sector.md for the full 184-item
+# proposal set this was reviewed out of. Manually reviewed (no golden dataset
+# to auto-verify against yet — it's empty, see ADR 0028's Context): every
+# addition here is appended AFTER existing candidates in its list, so it only
+# ever fires as a fallback when no higher-priority candidate matched — it
+# can't override an already-correct match. Four proposals were rejected
+# rather than accepted: 사용권자산→ppe (LLM's own "low confidence" — the
+# canonical BS_LAYOUT already has a dedicated ROU-asset row this would
+# wrongly fold into PP&E instead), 사채의 감소→long_term_debt (inconsistent
+# with a separate financing_cashflow proposal for the same normalized label —
+# almost certainly a CF-statement line, not a BS balance), and 배당수익 /
+# 배당수익에 대한 조정→interest_income (dividend income is not interest
+# income; no honest fallback justification, unlike the insurance/CF ones
+# below which all have a defensible cost-of-service or CF-bucket analogy).
 DART_ACCOUNT_MAP = {
     "revenue": [
         "매출액", "영업수익", "수익(매출액)", "매출", "순매출액",
         "영업수익(매출액)", "매출(영업수익)", "수익",
+        # financial-sector 2026-09-09 — insurance/financial-services revenue analogs
+        "기타의영업수익", "보험수익", "보험영업수익", "보험료수익_IFRS4",
+        "재보험수익_IFRS4", "출재보험서비스수익", "투자서비스수익", "리스수익",
+        "임대료수익", "재보험영업수익", "보험계약수익", "재보험계약수익",
     ],
     "cogs": [
         "매출원가", "영업비용", "매출원가(영업비용)", "판매된 상품의 원가",
+        # financial-sector 2026-09-09 — insurance cost-of-service analogs
+        "지급보험금_IFRS4", "일반보험서비스비용", "재보험영업비용",
+        "보험계약비용", "재보험계약비용",
     ],
     "gross_profit": [
         "매출총이익", "매출총손익", "매출이익",
     ],
     "sga": [
         "판매비와관리비", "판매비및관리비", "판관비", "판매비와 관리비",
+        # financial-sector 2026-09-09
+        "판매관리비", "기타의영업비용", "인건비", "판매와관리비", "일반관리비",
+        "재산관리비", "기타사업비용", "사업비_IFRS4", "기타보험사업비용",
+        "대손상각비", "판매 및 일반관리비", "기타일반관리비", "종업원급여비용",
+        "리스비용",
     ],
     # 판관비를 판매비 + 관리비로 별도 공시하는 기업(예: LG이노텍) 대응
     "_sga_selling": ["판매비"],
@@ -105,9 +134,26 @@ DART_ACCOUNT_MAP = {
         "당기순이익", "당기순이익(손실)", "연결당기순이익",
         "지배기업 소유주 귀속 당기순이익", "반기순이익", "분기순이익",
         "계속영업당기순이익", "계속영업 당기순이익",
+        # financial-sector 2026-09-09 — parent-only/continuing-ops fallbacks,
+        # same pattern as the existing "지배기업 소유주 귀속 당기순이익" entry
+        "지배기업주주지분순이익", "지배기업의 소유주에게 귀속되는 당기순이익(손실)",
+        "지배주주지분순이익", "계속영업이익(손실)",
     ],
     "interest_income": [
         "이자수익", "금융수익",
+        # financial-sector 2026-09-09
+        "당기손익-공정가치측정금융자산 관련 이자수익",
+        "상각후원가측정 및 기타포괄손익-공정가치측정금융자산 관련 이자수익",
+        "이자수취", "상각후원가측정금융자산관련이자수익",
+        "당기손익-공정가치측정금융자산관련이자수익",
+        "기타포괄손익-공정가치측정금융자산관련이자수익", "순이자손익",
+        "유효이자율적용이자수익", "이자수취액", "보험금융이자수익",
+        "당기손익-공정가치측정 금융상품 이자수익",
+        "기타포괄손익-공정가치측정 및 상각후원가측정 금융상품 이자수익",
+        "이자의 수취", "순이자이익", "보험 및 재보험계약 이자수익",
+        "기타포괄손익-공정가치측정 및 상각후원가 측정 금융상품 이자수익",
+        "당기손익-공정가치측정금융자산 이자수익", "유효이자율법 적용 이자수익",
+        "상각후원가측정 금융자산이자", "당기손익-공정가치로 측정 금융자산 이자",
     ],
     "pretax_income": [
         "법인세비용차감전순이익", "법인세비용차감전이익",
@@ -116,10 +162,14 @@ DART_ACCOUNT_MAP = {
     "accounts_receivable": [
         "매출채권", "매출채권 및 기타채권", "매출채권및기타채권", "단기매출채권",
         "매출채권및기타유동채권",
+        # financial-sector 2026-09-09
+        "미수금의 감소(증가)", "기타채권",
     ],
     "accounts_payable": [
         "매입채무", "매입채무 및 기타채무", "매입채무및기타채무", "단기매입채무",
         "매입채무및기타유동채무",
+        # financial-sector 2026-09-09
+        "기타지급채무", "미지급금의 증가(감소)", "단기기타채무",
     ],
     "inventory": ["재고자산"],
     "ppe": ["유형자산", "유형자산(순액)"],
@@ -133,18 +183,30 @@ DART_ACCOUNT_MAP = {
         "자본총계", "자본 총계", "지배기업 소유주 귀속 자본 합계",
         "지배기업의 소유주지분", "지배기업의 소유주에게 귀속되는 자본",
         "지배기업소유주지분",
+        # financial-sector 2026-09-09 — parent-only fallbacks, same pattern
+        # as the existing "지배기업의 소유주지분" entry above
+        "지배기업주주지분", "지배주주지분",
     ],
     "current_assets": ["유동자산"],
-    "current_liabilities": ["유동부채"],
-    "short_term_investments": ["단기금융상품", "단기금융자산", "단기투자자산"],
+    "current_liabilities": [
+        "유동부채",
+        "기타 유동부채",  # financial-sector 2026-09-09
+    ],
+    "short_term_investments": [
+        "단기금융상품", "단기금융자산", "단기투자자산",
+        "당기손익-공정가치측정금융자산 증가",  # financial-sector 2026-09-09
+    ],
     "accrued_liabilities": ["미지급비용", "미지급 비용"],
     "long_term_debt": [
         "장기차입금", "장기부채", "비유동차입금", "장기금융부채",
         "비유동성 차입금", "장기성차입금", "사채및장기차입금",
+        # financial-sector 2026-09-09
+        "발행사채", "사채", "리스부채",
     ],
     "short_term_debt": [
         "단기차입금", "단기금융부채", "유동성장기부채",
         "유동성장기차입금", "단기사채",
+        "유동성사채",  # financial-sector 2026-09-09
     ],
     # ending/beginning cash must appear BEFORE 'cash' so that '기말의현금및현금성자산'
     # matches ending_cash (via substring '기말의현금') rather than cash (via '현금및현금성자산')
@@ -162,19 +224,58 @@ DART_ACCOUNT_MAP = {
     ],
     "cash": [
         "현금및현금성자산", "현금 및 현금성자산", "현금및단기금융상품",
+        # financial-sector 2026-09-09 — bank/securities-firm cash equivalents
+        "현금및예치금", "현금 및 상각후원가측정예치금", "현금 및 예치금",
     ],
     "operating_cashflow": [
         "영업활동현금흐름", "영업활동으로인한현금흐름",
         "영업활동으로부터의현금흐름", "영업활동현금",
         "영업에서창출된현금흐름", "영업으로인한현금흐름",
+        # financial-sector 2026-09-09
+        "선급금의 증감", "영업활동으로 인한 자산부채의 증감", "손익조정사항",
+        "자산ㆍ부채의 변동", "영업활동순현금흐름", "자산부채증감",
     ],
     "investing_cashflow": [
         "투자활동현금흐름", "투자활동으로인한현금흐름",
         "투자활동현금", "투자활동으로부터의현금흐름",
+        # financial-sector 2026-09-09
+        "보증금의 증감", "상각후원가측정금융자산의 처분",
+        "기타포괄손익-공정가치측정금융자산의 처분", "상각후원가측정금융자산의 취득",
+        "기타포괄손익-공정가치측정금융자산의 취득",
+        "종속기업 처분으로 인한 순현금흐름", "종속기업 취득으로 인한 순현금흐름",
+        "관계기업투자의 처분", "관계기업투자의 취득", "배당금수취",
+        "보증금의 감소", "보증금의 증가",
+        "기타포괄손익-공정가치측정금융자산의처분",
+        "기타포괄손익-공정가치측정금융자산의취득",
+        "연결범위 변동으로 인한 순현금 유입", "배당금수취액", "매각예정자산의 처분",
+        "관계기업투자자산의 처분", "관계기업투자자산의 취득",
+        "사업결합에 따른 순현금흐름", "투자활동 순현금흐름", "투자활동순현금흐름",
+        "당기손익-공정가치측정금융자산의 처분",
+        "상각후원가측정금융자산의처분 - 투자활동",
+        "상각후원가측정금융자산의취득 - 투자활동",
+        "매도가능금융자산의 처분", "매도가능금융자산의 취득",
+        "만기보유금융자산의 취득", "만기보유금융자산의 상환",
+        "위험회피목적파생상품의 정산",
+        "매각예정으로 분류된 비유동자산 또는 처분자산집단 및 중단영업의 처분",
+        "배당금 수입", "상각후원가측정금융자산의처분", "관계기업투자주식의 처분",
+        "관계기업투자자산등의 처분", "관계기업투자자산등의 취득",
+        "장기금융상품의 취득",
     ],
     "financing_cashflow": [
         "재무활동현금흐름", "재무활동으로인한현금흐름",
         "재무활동현금", "재무활동으로부터의현금흐름",
+        # financial-sector 2026-09-09
+        "차입부채의 증감", "비지배주주지분(부채)의 증감", "리스부채의 지급",
+        "비지배주주지분(자본)의 증감", "사채의 발행", "유상증자", "사채의 상환",
+        "차입부채의 순증감", "리스부채의감소", "사채의증가", "사채의감소",
+        "신종자본증권의 발행", "리스부채의 원금상환", "사채의 증가",
+        "자기주식 취득", "비지배지분의 증감", "재무활동 순현금흐름",
+        "리스부채의 상환", "신종자본증권의 상환", "주식발행비의 지급",
+        "재무활동순현금흐름", "임대보증금의 증감", "차입금의 차입",
+        "담보·무담보부사채, 어음의 발행", "차입금의 상환", "리스부채 상환",
+        "환매조건부채권매도의 감소", "환매조건부채권매도의 증가",
+        "리스부채의 리스료지급", "차입부채의 차입", "자기주식의 처분",
+        "차입부채의 상환", "사채발행비 지급", "주식발행분담금 환급",
     ],
     "fx_effect": [
         "현금및현금성자산의환율변동효과", "현금및현금성자산의 환율변동효과",
@@ -182,6 +283,11 @@ DART_ACCOUNT_MAP = {
         "외화환산으로인한현금및현금성자산변동",
         # 삼성전자 등 일부 기업은 "현금및현금성자산" 대신 "현금"으로만 표기
         "외화환산으로인한현금의변동", "외화환산으로 인한 현금의 변동",
+        # financial-sector 2026-09-09
+        "외화표시 현금및현금성자산의 환율변동효과", "외화환산손익",
+        "외화표시 현금및현금성자산에 대한 환율변동효과", "해외사업장환산외환차이",
+        "외화표시현금및현금성자산의환율변동효과",
+        "외화표시 현금 및 현금성자산에 대한 환율변동효과",
     ],
     "net_change_in_cash": [
         "현금및현금성자산의증가", "현금및현금성자산의감소",
@@ -194,19 +300,25 @@ DART_ACCOUNT_MAP = {
         "유형자산및무형자산의취득", "유형자산및무형자산취득",
         "유형자산취득으로인한현금유출", "유형자산의취득및처분",
         "설비자산의취득", "유형자산및투자부동산의취득",
+        "건설중인자산의 증가",  # financial-sector 2026-09-09
     ],
     "dda": [
         "감가상각비", "유무형자산상각비", "감가상각및상각비",
         "유형자산상각비", "감가상각비및무형자산상각비",
+        "신계약비상각비_IFRS4",  # financial-sector 2026-09-09
     ],
     "sbc": [
         "주식보상비용", "주식기준보상비용",
+        "주식기준보상",  # financial-sector 2026-09-09
     ],
     "rd_expense": [
         "연구개발비", "경상연구개발비", "연구비",
     ],
     "interest_expense": [
         "이자비용", "금융비용",
+        # financial-sector 2026-09-09
+        "이자지급", "이자지급액", "보험금융이자비용", "이자지급(영업)",
+        "이자의 지급", "금융상품 이자비용", "보험 및 재보험계약 이자비용",
     ],
     "income_tax": [
         "법인세비용", "법인세비용(이익)", "법인세",
@@ -218,14 +330,22 @@ DART_ACCOUNT_MAP = {
     "intangible_assets": ["무형자산"],
     "dividends_paid": [
         "배당금의지급", "배당금 지급", "배당금지급",
+        # financial-sector 2026-09-09
+        "신종자본증권의 배당", "보통주 배당 지급", "신종자본증권 배당",
+        "종속기업의 비지배지분 배당금지급", "신종자본증권 분배금",
     ],
     "eps_basic": [
         "기본주당이익", "기본주당순이익", "주당기본이익",
         "계속영업기본주당이익", "계속영업 기본주당이익",
+        # financial-sector 2026-09-09
+        "기본우선주당순이익", "기본보통주당순이익", "기본 및 희석 주당이익",
+        "보통주기본주당이익(손실)", "기본 및 희석 주당이익(손실)",
     ],
     "eps_diluted": [
         "희석주당이익", "희석주당순이익", "주당희석이익",
         "계속영업희석주당이익", "계속영업 희석주당이익",
+        # financial-sector 2026-09-09
+        "희석보통주당순이익", "보통주희석주당이익(손실)",
     ],
 }
 
@@ -313,11 +433,11 @@ def sample_listed_companies(listed: list[tuple[str, str, str]], n: int = 50,
 
 
 def search_company(corp_map: dict[str, str], keyword: str) -> list[tuple[str, str]]:
-    kw = keyword.strip()
-    exact = [(n, c) for n, c in corp_map.items() if n == kw]
+    kw = keyword.strip().casefold()
+    exact = [(n, c) for n, c in corp_map.items() if n.casefold() == kw]
     if exact:
         return exact
-    return [(n, c) for n, c in corp_map.items() if kw in n][:20]
+    return [(n, c) for n, c in corp_map.items() if kw in n.casefold()][:20]
 
 
 def _match(account_nm: str, candidates: list[str],
