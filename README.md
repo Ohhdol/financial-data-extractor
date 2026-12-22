@@ -1,6 +1,6 @@
 # SAP Financial Data Extractor
 
-A GUI tool that pulls multi-year financial statements from DART and SEC EDGAR, then exports them as IB-style Excel workbooks — with an optional SAP Value Proposition sheet for presales use.
+A GUI tool that pulls multi-year financial statements from DART and SEC EDGAR, then exports them as IB-style Excel workbooks, with an optional SAP Value Proposition sheet for presales use.
 
 ![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
 
@@ -25,7 +25,28 @@ A GUI tool that pulls multi-year financial statements from DART and SEC EDGAR, t
 
 First run: automatically creates a virtual environment and installs dependencies (~1–2 min). Subsequent runs open immediately.
 
-**Requires Python 3.8+** — download from [python.org](https://www.python.org/downloads/). On Windows, check "Add Python to PATH" during install.
+**Requires Python 3.8+**: download from [python.org](https://www.python.org/downloads/). On Windows, check "Add Python to PATH" during install.
+
+### Before your first run: get your own DART API key
+
+Korean company data comes from DART, which needs a personal API key. It's free and takes about 5 minutes. The app does not ship with a key, so every user brings their own.
+
+1. Sign up at [OpenDART](https://opendart.fss.or.kr) (회원가입) and verify your email.
+2. Go to **인증키 신청/관리 → 인증키 신청** and submit the short form (purpose can be "personal research").
+3. Find your 40-character key under **인증키 신청/관리 → 오픈API 이용현황**.
+4. Paste it into the **DART API 키** field the first time you open the app.
+
+The key is saved only on your machine, in `~/.financial_extractor.json`, and fills in automatically on later launches. It never goes into the repo. Each key has a daily request limit (about 20,000 calls), so keep yours to yourself.
+
+### US companies (SEC EDGAR)
+
+No key needed, but the SEC asks every client to identify itself with a contact email. Set it once in your shell:
+
+```bash
+export SEC_USER_AGENT="FinancialDataExtractor you@example.com"
+```
+
+Add that line to `~/.zshrc` (macOS) to keep it across sessions. Without it, the SEC may reject requests.
 
 ---
 
@@ -36,13 +57,7 @@ First run: automatically creates a virtual environment and installs dependencies
 | Korea (국내) | [DART OpenAPI](https://opendart.fss.or.kr) | Requires free API key. Uses consolidated (CFS) statements, falls back to standalone (OFS). |
 | United States | SEC EDGAR (XBRL) | Ticker-based lookup of 10-K filings. US GAAP. |
 
-### Getting a DART API Key
-
-1. Register at [opendart.fss.or.kr](https://opendart.fss.or.kr)
-2. Go to **인증키 신청/관리 → 오픈API 이용현황**
-3. Copy your key and paste it into the app on first use
-
-Once entered, your key is saved locally to `~/.financial_extractor.json` and auto-fills on future launches — you won't need to paste it again unless you clear that file.
+See [Before your first run](#before-your-first-run-get-your-own-dart-api-key) for how to get a DART key.
 
 ---
 
