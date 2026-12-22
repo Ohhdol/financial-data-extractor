@@ -85,7 +85,12 @@ def format_quarter_label(year: int, quarter: int) -> str:
 # discover_accounts.py (ADR 0015) run against 13 non-standard-chart-of-
 # accounts filers (securities firms, bank holding cos, insurers, REITs) —
 # see proposed_account_map_changes_financial_sector.md for the full 184-item
-# proposal set this was reviewed out of. Manually reviewed (no golden dataset
+# proposal set this was reviewed out of. ADR 0029 phase-B review candidates:
+# every addition below EXCEPT the aliases-only `sga` list (already pruned) is
+# an analog/component fallback that only feeds Financial Metrics rows that are
+# N/A for Financial-sector filers — safe there, hazardous as standalone values
+# (e.g. an unclassified filer whose industry lookup failed still gets them).
+# Manually reviewed (no golden dataset
 # to auto-verify against yet — it's empty, see ADR 0028's Context): every
 # addition here is appended AFTER existing candidates in its list, so it only
 # ever fires as a fallback when no higher-priority candidate matched — it
@@ -116,13 +121,16 @@ DART_ACCOUNT_MAP = {
     "gross_profit": [
         "매출총이익", "매출총손익", "매출이익",
     ],
+    # ADR 0029 §6: aliases only. The 2026-09-09 financial-sector additions of
+    # component/analog lines (인건비, 종업원급여비용, 대손상각비, 기타의영업비용,
+    # 재산관리비, 기타사업비용, 사업비_IFRS4, 기타보험사업비용, 기타일반관리비,
+    # 리스비용) were removed: a component isn't SG&A, and because they sat
+    # ahead of "판매와관리비" in this list, a filer with both rows had 인건비
+    # reported as 판관비. Absent a true alias the row is now missing ("–").
     "sga": [
         "판매비와관리비", "판매비및관리비", "판관비", "판매비와 관리비",
-        # financial-sector 2026-09-09
-        "판매관리비", "기타의영업비용", "인건비", "판매와관리비", "일반관리비",
-        "재산관리비", "기타사업비용", "사업비_IFRS4", "기타보험사업비용",
-        "대손상각비", "판매 및 일반관리비", "기타일반관리비", "종업원급여비용",
-        "리스비용",
+        # financial-sector 2026-09-09 — true aliases only
+        "판매관리비", "판매와관리비", "일반관리비", "판매 및 일반관리비",
     ],
     # 판관비를 판매비 + 관리비로 별도 공시하는 기업(예: LG이노텍) 대응
     "_sga_selling": ["판매비"],
@@ -350,16 +358,43 @@ DART_ACCOUNT_MAP = {
 }
 
 
+# DART `status` classification (ADR 0029 §7). "000" is success and "013"
+# (조회된 데이타가 없습니다) is a genuine no-data answer. Everything else is a
+# failure and must never be reported as "no disclosed statements":
+_AUTH_STATUSES = frozenset({"010", "011", "012", "901"})   # key/IP problems: abort
+_TRANSIENT_STATUSES = frozenset({"020", "800", "900"})     # rate limit / maintenance: retry
+NO_DATA_STATUS = "013"
+
+
+class DartAuthError(Exception):
+    """DART rejected the API key or caller (010/011/012/901). Retrying can't help
+    and continuing would just emit an empty workbook. Carries only DART's own
+    status and message — never the request URL, which embeds the API key."""
+
+    def __init__(self, status: str, message: str):
+        super().__init__(f"DART status {status}: {message}")
+        self.status = status
+        self.message = message
+
+
 def _get(url: str, params: dict, retries: int = 3) -> dict:
     for attempt in range(retries):
         try:
             r = requests.get(url, params=params, timeout=30)
             r.raise_for_status()
-            return r.json()
+            data = r.json()
         except Exception:
             if attempt == retries - 1:
                 raise
             time.sleep(2 ** attempt)
+            continue
+        status = data.get("status")
+        if status in _AUTH_STATUSES:
+            raise DartAuthError(status, data.get("message", ""))
+        if status in _TRANSIENT_STATUSES and attempt < retries - 1:
+            time.sleep(2 ** attempt)
+            continue
+        return data
 
 
 def fetch_corp_list(api_key: str, log: Callable[[str], None]) -> dict[str, str]:
@@ -378,6 +413,22 @@ def fetch_corp_list(api_key: str, log: Callable[[str], None]) -> dict[str, str]:
             corp_map[name] = code
     log(f"  → {len(corp_map):,}개 기업 로드 완료")
     return corp_map
+
+
+def fetch_industry_code(api_key: str, corp_code: str) -> Optional[str]:
+    """DART company.json 의 induty_code (KSIC). 어떤 실패든 None(미분류)으로 낮춰서
+    반환하며 예외를 던지지 않는다 — 업종 조회 실패가 추출을 막아서는 안 된다 (ADR 0029)."""
+    try:
+        r = requests.get(f"{BASE}/company.json",
+                         params={"crtfc_key": api_key, "corp_code": corp_code},
+                         timeout=30)
+        r.raise_for_status()
+        data = r.json()
+    except Exception:
+        return None
+    if data.get("status") != "000":
+        return None
+    return (data.get("induty_code") or "").strip() or None
 
 
 def fetch_stock_codes(api_key: str, corp_codes: set[str],
@@ -503,11 +554,14 @@ def extract_dart(
     """
     year_data: dict[int, dict[str, Optional[float]]] = {}
     raw_by_year: dict[int, dict[str, list]] = {}
+    fs_used_by_year: dict[int, str] = {}
+    failed_years: dict[int, str] = {}
 
     for year in range(start_year, end_year + 1):
         log(f"  [{corp_name}] {year}년 재무제표 조회 중...")
         rows_all: list[dict] = []
         fs_used = None
+        failure_status: Optional[str] = None
 
         for fs_div in FS_DIV_ORDER:
             data = _get(f"{BASE}/fnlttSinglAcntAll.json", {
@@ -517,15 +571,26 @@ def extract_dart(
                 "reprt_code": REPRT_CODE,
                 "fs_div": fs_div,
             })
-            if data.get("status") == "000" and data.get("list"):
+            status = data.get("status")
+            if status == "000" and data.get("list"):
                 rows_all = data["list"]
                 fs_used = fs_div
                 break
+            if status not in ("000", NO_DATA_STATUS):
+                # A failed CFS lookup must not fall through to OFS: that would
+                # silently mix standalone figures into a consolidated series.
+                failure_status = status
+                break
 
         if not rows_all:
-            log(f"    → {year}년 데이터 없음")
+            if failure_status:
+                failed_years[year] = failure_status
+                log(f"    → {year}년 조회 실패 (DART status {failure_status}) — 미공시 아님")
+            else:
+                log(f"    → {year}년 데이터 없음")
             continue
 
+        fs_used_by_year[year] = fs_used
         log(f"    → {year}년 {fs_used}, {len(rows_all)}개 항목")
 
         # statement별 행 분리 — BS/IS/CF 교차 오염 방지
@@ -664,8 +729,11 @@ def extract_dart(
     valid_years = sorted(year_data.keys())
 
     if not valid_years:
-        return {k: pd.DataFrame() for k in
-                ["year_data", "raw_by_year", "Metrics Raw"]}
+        empty = {k: pd.DataFrame() for k in
+                 ["year_data", "raw_by_year", "Metrics Raw"]}
+        empty.update({"valid_years": [], "fs_used_by_year": {},
+                      "failed_years": failed_years})
+        return empty
 
     metrics_df = pd.DataFrame(year_data).T
     metrics_df.index.name = "year"
@@ -675,6 +743,8 @@ def extract_dart(
         "raw_by_year": raw_by_year,
         "valid_years": valid_years,
         "Metrics Raw": metrics_df,
+        "fs_used_by_year": fs_used_by_year,
+        "failed_years": failed_years,
         "_currency":   "KRW",
     }
 

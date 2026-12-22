@@ -30,6 +30,15 @@
         "net_income": 596566058469,
         "stockholders_equity": 7867324412597
       }
+    },
+    "NH투자증권": {
+      "year": 2025,
+      "corp_code": "00120182",
+      "_verified_via": "Cross-checked 2026-09-21 against multiple independent Korean news reports of NH투자증권's FY2025 results (nate news 2026-01-29 x3, nongmin.com 2026-02-21, joongangenews.com, webeconomy.co.kr, marketin.edaily.co.kr): 영업이익 1조4206억원 and 당기순이익 1조315억원 (first-ever annual net income above 1조). DART values 1,420,580 / 1,031,501 백만원 agree to the reported 억 rounding. Selected as a golden-dataset company because it is a Financial-sector filer (KSIC 66121) with no total-revenue line and year-over-year label drift (ADR 0029). sga (판관비) deliberately NOT included: no independent source found, so it stays covered only by the recorded-fixture tests in tests/test_recorded_dart_fixtures.py. FY2023 also excluded: one search result gave 당기순이익 4,350억, conflicting with DART's 5,530억, and could not be reconciled.",
+      "expected": {
+        "operating_income": 1420580000000,
+        "net_income": 1031501000000
+      }
     }
   }
 }

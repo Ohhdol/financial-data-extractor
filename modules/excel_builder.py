@@ -17,6 +17,7 @@ import yaml
 from openpyxl import Workbook
 from modules.financial_metrics import calc_metrics, calc_ttm_ebitda
 from modules import price_lookup
+from modules import sector as sector_rules
 # EXPENSE_MAGNITUDE_KEYS is normalized to abs() at the source in
 # extract_dart() for DART annual data — this import matters only for
 # EDGAR/quarterly data, which don't go through that normalization.
@@ -313,6 +314,7 @@ def write_period_sheet(
     unit_label: str = "단위: 백만원",
     snapshot_label: Optional[str] = None,
     snapshot_values: Optional[dict] = None,
+    na_keys: frozenset = frozenset(),
 ) -> None:
     """Generic table writer: opaque period-label columns, minimal uniform style.
 
@@ -320,6 +322,8 @@ def write_period_sheet(
     row_defs: (key, label, row_type, fmt). row_type in
     {"data","total","subtotal","section","blank"}; blank rows are skipped
     (no key lookup). fmt selects the number format for that row's cells.
+    na_keys: row keys whose empty cells render "N/A" (not applicable to the
+    filer's industry, ADR 0029) instead of "–" (applicable but no data).
     """
     _no_gridlines(ws)
     has_snapshot = snapshot_label is not None
@@ -376,7 +380,8 @@ def write_period_sheet(
             col = 2 + j
             val = values.get(period_label, {}).get(key) if key else None
             if val is None:
-                _s(ws, r, col, "–", font=F_SMALL, fill=fill, border=border, align=AC)
+                _s(ws, r, col, "N/A" if key in na_keys else "–",
+                   font=F_SMALL, fill=fill, border=border, align=AC)
             else:
                 num_font = F_TOTAL if row_type == "total" else \
                     F_BOLD if row_type == "subtotal" else \
@@ -1475,7 +1480,11 @@ def _write_raw_statement_sheet(ws, statement_key: str, title: str, company: str,
 def _write_cover(ws, company: str, region: str, currency_original: str,
                  krw_rate: float, valid_years: list[int], extracted_at: str,
                  missing_years: Optional[list[int]] = None,
-                 raw_statements: bool = False):
+                 raw_statements: bool = False,
+                 sector: Optional[str] = None,
+                 sap_omitted: bool = False,
+                 failed_years: Optional[list[int]] = None,
+                 fs_basis_by_year: Optional[dict[int, str]] = None):
     _no_gridlines(ws)
     _row_height(ws, 1, 34)
     _merge_fill(ws, 1, 1, 4, "Financial Data Extractor",
@@ -1498,6 +1507,37 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
     if missing_years:
         years_str = ", ".join(f"FY{y}" for y in sorted(missing_years))
         rows.append(("⚠ 데이터 없음", f"{years_str} — 공시된 재무제표 없음 (요청 기간 중 일부)"))
+    wrap_keys: set[str] = set()
+    if failed_years:
+        # ADR 0029 §7: a lookup that failed is not the same as "no disclosure" —
+        # the user should retry rather than conclude the company has no filing.
+        years_str = ", ".join(f"FY{y}" for y in sorted(failed_years))
+        rows.append(("⚠ 조회 실패", f"{years_str} — DART 일시 오류로 조회하지 못함 "
+                                   "(미공시 아님, 재실행 필요)"))
+        wrap_keys.add("⚠ 조회 실패")
+    if fs_basis_by_year:
+        _basis_name = {"CFS": "연결(CFS)", "OFS": "별도(OFS)"}
+        used = sorted(set(fs_basis_by_year.values()))
+        if len(used) == 1:
+            basis = _basis_name.get(used[0], used[0])
+        else:
+            basis = ("⚠ 기준 혼재 — " + ", ".join(
+                f"FY{y}: {_basis_name.get(b, b)}" for y, b in sorted(fs_basis_by_year.items())))
+        rows.append(("재무제표 기준", basis))
+        wrap_keys.add("재무제표 기준")
+    if sector == sector_rules.FINANCIAL:
+        # ADR 0029: say why cells are N/A instead of leaving unexplained blanks.
+        rows.append(("업종 분류", "금융업 filer (KSIC 대분류 64–66)"))
+        reason_groups: dict[str, list[str]] = {}
+        for metric, reason in sector_rules.not_applicable_metrics(sector).items():
+            reason_groups.setdefault(reason, []).append(metric)
+        for n, (reason, metrics) in enumerate(reason_groups.items(), 1):
+            key = f"N/A 사유 {n}"
+            rows.append((key, f"{', '.join(metrics)}: {reason}"))
+            wrap_keys.add(key)
+        rows.append(("※ 부채비율", "금융업은 구조적으로 600~800%대가 정상 수준이므로 "
+                                   "제조업 기준으로 해석하지 마세요"))
+        wrap_keys.add("※ 부채비율")
     stmt_desc = "DART 공시 원본 계정 (미가공, 매핑 없음)" if raw_statements else "전체 계정"
     rows += [
         ("",              ""),
@@ -1510,6 +1550,10 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
         # values, not live Excel formulas.
         ("  Financial Metrics",  "재무지표 (계산된 값, 카테고리별 정리)"),
     ]
+    if sap_omitted:
+        rows.append(("  SAP Value Proposition",
+                     "미제공 — 금융업 filer는 제조업 기준 진단이라 오해 소지"))
+        wrap_keys.add("  SAP Value Proposition")
 
     for i, (k, v) in enumerate(rows, 4):
         is_blank   = (k == "")
@@ -1517,12 +1561,15 @@ def _write_cover(ws, company: str, region: str, currency_original: str,
         is_header  = k.startswith("  ") or is_section
 
         # 행 높이: 빈 구분행 → 6, 섹션 헤더 → 20, 일반 → 17
-        h = 6 if is_blank else 20 if is_section else 17
+        wrap = k in wrap_keys
+        h = 6 if is_blank else 20 if is_section else \
+            max(17, 16 * -(-len(str(v)) // 26)) if wrap else 17
         _row_height(ws, i, h)
 
         _s(ws, i, 1, k, font=F_BOLD if is_header else F_LABEL,
            border=B_ROW, align=AL)
-        _s(ws, i, 2, v, font=F_LABEL, border=B_ROW, align=AL)
+        _s(ws, i, 2, v, font=F_LABEL, border=B_ROW,
+           align=Alignment(horizontal="left", vertical="top", wrap_text=True) if wrap else AL)
         for c in range(3, 5):
             _s(ws, i, c, border=B_ROW)
 
@@ -1634,6 +1681,11 @@ def build_excel(
     requested_years: Optional[list[int]] = None,  # full originally-requested
                                                     # range, for the Cover
                                                     # "missing years" warning
+    sector: Optional[str] = None,  # modules.sector classification (ADR 0029);
+                                    # None = unclassified, old behavior
+    failed_years: Optional[list[int]] = None,   # DART lookups that errored (not
+                                                 # undisclosed) — ADR 0029 §7
+    fs_basis_by_year: Optional[dict[int, str]] = None,  # {year: "CFS"|"OFS"}
 ) -> str:
     if log is None:
         log = print
@@ -1683,7 +1735,7 @@ def build_excel(
     # Annual mode only: a requested year with no disclosed statements is a
     # real DART/EDGAR data gap (e.g. company not yet listed), not a bug —
     # surface it on Cover instead of leaving silent blank rows downstream.
-    missing_years = (sorted(set(requested_years) - set(valid_years))
+    missing_years = (sorted(set(requested_years) - set(valid_years) - set(failed_years or []))
                       if requested_years and not is_quarterly else None)
     # DART annual mode: write IS/BS/CF as raw, unmapped account dumps instead
     # of the canonical layout, so no account is ever dropped for not matching
@@ -1694,11 +1746,17 @@ def build_excel(
     # has no equivalent raw-account structure, so both keep the canonical
     # layout — it's the only data available for them.
     use_raw_statements = bool(raw_by_year_dart) and not is_quarterly
+    # ADR 0029: the SAP sheet's pain-point engine and fixed roadmap text are
+    # industrial (inventory, procurement, CCC, FCF); for a Financial-sector
+    # filer it would put false claims in front of a customer, so it isn't built.
+    sap_omitted = include_sap_analysis and sector == sector_rules.FINANCIAL
 
     _write_cover(ws_cover, company, region, currency_original,
                  krw_rate, cover_years, extracted_at,
                  missing_years=missing_years,
-                 raw_statements=use_raw_statements)
+                 raw_statements=use_raw_statements,
+                 sector=sector, sap_omitted=sap_omitted,
+                 failed_years=failed_years, fs_basis_by_year=fs_basis_by_year)
 
     log("  Excel: 손익계산서...")
     ws_is = wb.create_sheet("Income Statement")
@@ -1753,6 +1811,14 @@ def build_excel(
         metrics_index_keys = valid_years
     metrics_raw.index.name = "year"
     metrics_df = calc_metrics(metrics_raw)  # index=지표(한글), columns=year(int) for annual
+    # ADR 0029: metrics that are meaningless (or computable but misleading) for
+    # this filer's industry are blanked here, at the data layer, so every
+    # consumer below (sheet rows, EV/EBITDA snapshot) sees None rather than a
+    # plausible-looking wrong number.
+    na_reasons = sector_rules.not_applicable_metrics(sector)
+    for _m in na_reasons:
+        if _m in metrics_df.index:
+            metrics_df.loc[_m] = float("nan")
 
     def _metric_fmt(metric_name: str) -> str:
         if "(%)" in metric_name:
@@ -1804,7 +1870,10 @@ def build_excel(
 
     snapshot_label = None
     snapshot_values = None
-    if price_lookup_identifier is not None:
+    # EV/EBITDA needs net debt and EBITDA; when either is N/A for this sector
+    # the multiple can't exist, so skip the network price lookup too.
+    ev_ebitda_applicable = "순차입금" not in na_reasons and "EBITDA" not in na_reasons
+    if price_lookup_identifier is not None and ev_ebitda_applicable:
         market_cap_data = price_lookup.get_market_cap(region, price_lookup_identifier)
         if market_cap_data is not None:
             # Use the same period key type metrics_raw/metrics_df are actually
@@ -1850,7 +1919,8 @@ def build_excel(
 
     write_period_sheet(ws_m, "Financial Metrics", company, period_labels,
                         metrics_row_defs, metrics_values, extracted_at,
-                        snapshot_label=snapshot_label, snapshot_values=snapshot_values)
+                        snapshot_label=snapshot_label, snapshot_values=snapshot_values,
+                        na_keys=frozenset(na_reasons))
 
     # ── SAP Value Proposition (선택) ──
     # _generate_sap_analysis is annual-only: it indexes year_data by valid_years
@@ -1858,7 +1928,10 @@ def build_excel(
     # which passes year_data={} / valid_years=[]) would raise IndexError. Skip
     # the sheet loudly rather than crashing the whole run after the API calls
     # have already been spent.
-    if include_sap_analysis and valid_years:
+    if sap_omitted:
+        log("  ⚠ SAP Value Proposition 시트 생략 — 금융업 filer는 제조업 기준 진단이라 "
+            "잘못된 주장이 나갈 수 있습니다 (ADR 0029)")
+    elif include_sap_analysis and valid_years:
         log("  Excel: SAP Value Proposition 분석 중...")
         sap_data = _generate_sap_analysis(year_data, valid_years, company)
         ws_sap = wb.create_sheet("SAP Value Proposition")

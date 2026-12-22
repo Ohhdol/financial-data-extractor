@@ -1,0 +1,3790 @@
+{
+ "_note": "Recorded DART fnlttSinglAcntAll (CFS, 11011) responses, trimmed to sj_div/account_nm/thstrm_amount. Recorded 2026-09-21 for offline tests (ADR 0029).",
+ "NH투자증권": {
+  "2023": [
+   {
+    "sj_div": "BS",
+    "account_nm": "자산총계",
+    "thstrm_amount": "56697893000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "현금및현금성자산",
+    "thstrm_amount": "2175480000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기법인세자산",
+    "thstrm_amount": "9235000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이연법인세자산",
+    "thstrm_amount": "19490000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "위험회피목적파생상품자산",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "상각후원가측정금융자산",
+    "thstrm_amount": "19134898000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타포괄손익-공정가치측정금융자산",
+    "thstrm_amount": "7009191000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기손익-공정가치측정금융자산",
+    "thstrm_amount": "27336579000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "무형자산",
+    "thstrm_amount": "65379000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "관계기업및공동기업투자",
+    "thstrm_amount": "336846000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "투자부동산",
+    "thstrm_amount": "259459000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타자산",
+    "thstrm_amount": "75448000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "유형자산",
+    "thstrm_amount": "182713000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "사용권자산",
+    "thstrm_amount": "93175000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본총계",
+    "thstrm_amount": "7613428000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "지배주주지분",
+    "thstrm_amount": "7611779000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타자본구성요소",
+    "thstrm_amount": "377373000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타불입자본",
+    "thstrm_amount": "1867180000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본금",
+    "thstrm_amount": "1782560000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이익잉여금",
+    "thstrm_amount": "3584666000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "대손준비금기적립액",
+    "thstrm_amount": "85902000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "대손준비금 전입(환입) 예정액",
+    "thstrm_amount": "32378000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "비지배지분",
+    "thstrm_amount": "1649000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본과부채총계",
+    "thstrm_amount": "56697893000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "발행사채",
+    "thstrm_amount": "2914953000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "차입부채",
+    "thstrm_amount": "18919143000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기법인세부채",
+    "thstrm_amount": "160887000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이연법인세부채",
+    "thstrm_amount": "5705000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "예수부채",
+    "thstrm_amount": "7177425000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "위험회피목적파생상품부채",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기손익-공정가치측정금융부채",
+    "thstrm_amount": "12754976000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "부채총계",
+    "thstrm_amount": "49084465000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타금융부채",
+    "thstrm_amount": "6882009000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타부채",
+    "thstrm_amount": "214982000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "충당부채",
+    "thstrm_amount": "54385000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "대손준비금 반영후 조정이익",
+    "thstrm_amount": "524061000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "외환거래손익",
+    "thstrm_amount": "78180000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "상각후원가측정금융상품관련순손익",
+    "thstrm_amount": "68000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정금융상품관련순손익",
+    "thstrm_amount": "-15182000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정금융상품관련순손익",
+    "thstrm_amount": "-20184000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업외비용",
+    "thstrm_amount": "100135000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업외수익",
+    "thstrm_amount": "95107000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "신용손실충당금전입(환입)액",
+    "thstrm_amount": "110013000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "총포괄손익",
+    "thstrm_amount": "631209000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분에 귀속되는 총포괄손익",
+    "thstrm_amount": "-3417000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지배기업의 소유주에게 귀속되는 총포괄손익",
+    "thstrm_amount": "634626000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기본우선주당순이익",
+    "thstrm_amount": "1638"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기본보통주당순이익",
+    "thstrm_amount": "1588"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "희석보통주당순이익",
+    "thstrm_amount": "1588"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "순수수료손익",
+    "thstrm_amount": "789280000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "수수료비용",
+    "thstrm_amount": "249803000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "수수료수익",
+    "thstrm_amount": "1039083000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "법인세비용",
+    "thstrm_amount": "167681000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "순이자손익",
+    "thstrm_amount": "791317000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "이자비용",
+    "thstrm_amount": "820967000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "이자수익",
+    "thstrm_amount": "1612284000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정금융상품",
+    "thstrm_amount": "553845000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "유효이자율적용이자수익",
+    "thstrm_amount": "1058439000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익",
+    "thstrm_amount": "78161000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정채무상품평가손익",
+    "thstrm_amount": "100542000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "10990000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분기타포괄손익",
+    "thstrm_amount": "-25000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "-1015000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정지정금융부채신용위험조정",
+    "thstrm_amount": "-24293000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "21811000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-29849000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타의영업손익",
+    "thstrm_amount": "165011000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "553048000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분순손실",
+    "thstrm_amount": "-3392000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지배주주지분순이익",
+    "thstrm_amount": "556440000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "법인세차감전순이익",
+    "thstrm_amount": "720729000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업이익",
+    "thstrm_amount": "725757000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "판매와관리비",
+    "thstrm_amount": "952720000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기초의 현금및현금성자산",
+    "thstrm_amount": "1967234000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산",
+    "thstrm_amount": "2175480000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "재무활동으로 인한 현금흐름",
+    "thstrm_amount": "-313867000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "임대보증금의 감소",
+    "thstrm_amount": "529000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "비지배투자자부채의 감소",
+    "thstrm_amount": "3751000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "임대보증금의 증가",
+    "thstrm_amount": "135000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "비지배투자자부채의 증가",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "배당금의 지급",
+    "thstrm_amount": "245841000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "차입부채의 순증감",
+    "thstrm_amount": "590982000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "리스부채의감소",
+    "thstrm_amount": "36701000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "사채의증가",
+    "thstrm_amount": "6115838000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유상증자로 인한 현금유입",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "사채의감소",
+    "thstrm_amount": "6734000000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자활동으로 인한 현금흐름",
+    "thstrm_amount": "1666043000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "보증금의 감소",
+    "thstrm_amount": "39926000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "보증금의 증가",
+    "thstrm_amount": "19149000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타포괄손익-공정가치측정금융자산의처분",
+    "thstrm_amount": "6097174000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타포괄손익-공정가치측정금융자산의취득",
+    "thstrm_amount": "4465908000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "연결범위 변동으로 인한 순현금 유입",
+    "thstrm_amount": "13827000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "연결범위 변동으로 인한 순현금 유출",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "무형자산의 처분",
+    "thstrm_amount": "207000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "관계기업투자의 처분",
+    "thstrm_amount": "178049000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자부동산의 처분",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유형자산의 처분",
+    "thstrm_amount": "73000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "무형자산의 취득",
+    "thstrm_amount": "4557000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "관계기업투자의 취득",
+    "thstrm_amount": "132386000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유형자산의 취득",
+    "thstrm_amount": "41213000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "영업활동으로 인한 현금흐름",
+    "thstrm_amount": "-1154046000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "자산ㆍ부채의 변동",
+    "thstrm_amount": "-1866852000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "손익조정항목",
+    "thstrm_amount": "-774160000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "배당금수취액",
+    "thstrm_amount": "338991000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "법인세납부액",
+    "thstrm_amount": "153931000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "이자지급액",
+    "thstrm_amount": "770416000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "이자수취액",
+    "thstrm_amount": "1519274000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "553048000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산의 환율변동효과",
+    "thstrm_amount": "10116000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산의 증가",
+    "thstrm_amount": "198130000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "7228056000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "4663000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "1867583000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "1782560000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "3274063000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "299187000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "7223393000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "-245841000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "-245841000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "-245841000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "4000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "4000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "4000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "-403000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "403000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "-403000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채신용위험조정",
+    "thstrm_amount": "-24293000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채신용위험조정",
+    "thstrm_amount": "-24293000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채신용위험조정",
+    "thstrm_amount": "-24293000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정금융자산평가손익",
+    "thstrm_amount": "122353000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정금융자산평가손익",
+    "thstrm_amount": "122353000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정금융자산평가손익",
+    "thstrm_amount": "122353000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "-1015000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "-1015000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "-1015000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "-25000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "10990000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "10990000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "10965000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-29849000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-29849000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-29849000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "553048000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "556440000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "-3392000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "556440000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "1649000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "7611779000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "377373000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "1867180000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "7613428000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "3584666000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "1782560000000"
+   }
+  ],
+  "2024": [
+   {
+    "sj_div": "BS",
+    "account_nm": "자산총계",
+    "thstrm_amount": "62427065000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "현금및현금성자산",
+    "thstrm_amount": "1584469000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기법인세자산",
+    "thstrm_amount": "7077000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이연법인세자산",
+    "thstrm_amount": "22630000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "위험회피목적파생상품자산",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "상각후원가측정금융자산",
+    "thstrm_amount": "19323931000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타포괄손익-공정가치측정금융자산",
+    "thstrm_amount": "8228102000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기손익-공정가치측정금융자산",
+    "thstrm_amount": "32131588000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "무형자산",
+    "thstrm_amount": "98625000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "관계기업및공동기업투자",
+    "thstrm_amount": "471930000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "투자부동산",
+    "thstrm_amount": "289526000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타자산",
+    "thstrm_amount": "48563000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "유형자산",
+    "thstrm_amount": "138608000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "사용권자산",
+    "thstrm_amount": "82016000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본총계",
+    "thstrm_amount": "8119369000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "지배주주지분",
+    "thstrm_amount": "8114380000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타자본구성요소",
+    "thstrm_amount": "523792000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타불입자본",
+    "thstrm_amount": "1867180000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본금",
+    "thstrm_amount": "1782560000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이익잉여금",
+    "thstrm_amount": "3940848000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "대손준비금기적립액",
+    "thstrm_amount": "118280000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "대손준비금 전입(환입) 예정액",
+    "thstrm_amount": "-18337000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "비지배지분",
+    "thstrm_amount": "4989000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본과부채총계",
+    "thstrm_amount": "62427065000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "발행사채",
+    "thstrm_amount": "2850402000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "차입부채",
+    "thstrm_amount": "24446513000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기법인세부채",
+    "thstrm_amount": "284366000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이연법인세부채",
+    "thstrm_amount": "16268000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "예수부채",
+    "thstrm_amount": "7971818000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "위험회피목적파생상품부채",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기손익-공정가치측정금융부채",
+    "thstrm_amount": "12163479000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "부채총계",
+    "thstrm_amount": "54307696000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타금융부채",
+    "thstrm_amount": "6179344000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타부채",
+    "thstrm_amount": "290707000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "충당부채",
+    "thstrm_amount": "104799000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "대손준비금 반영후 조정이익",
+    "thstrm_amount": "704998000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "외환거래손익",
+    "thstrm_amount": "274620000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "상각후원가측정금융상품관련순손익",
+    "thstrm_amount": "-275000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정금융상품관련순손익",
+    "thstrm_amount": "9326000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정금융상품관련순손익",
+    "thstrm_amount": "-148682000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업외비용",
+    "thstrm_amount": "89138000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업외수익",
+    "thstrm_amount": "112926000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "신용손실충당금전입액",
+    "thstrm_amount": "87049000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기총포괄이익",
+    "thstrm_amount": "833175000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분포괄이익(손실)",
+    "thstrm_amount": "96000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지배주주지분포괄이익",
+    "thstrm_amount": "833079000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기본우선주당순이익",
+    "thstrm_amount": "2016"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기본보통주당순이익",
+    "thstrm_amount": "1966"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "희석보통주당순이익",
+    "thstrm_amount": "1966"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "수수료수익(비용)",
+    "thstrm_amount": "954676000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "수수료비용",
+    "thstrm_amount": "223349000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "수수료수익",
+    "thstrm_amount": "1178025000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "법인세비용",
+    "thstrm_amount": "238219000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "순이자손익",
+    "thstrm_amount": "801775000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "이자비용",
+    "thstrm_amount": "938662000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "이자수익",
+    "thstrm_amount": "1740437000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정금융상품",
+    "thstrm_amount": "630769000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "유효이자율적용이자수익",
+    "thstrm_amount": "1109668000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익",
+    "thstrm_amount": "146537000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정채무상품평가손익",
+    "thstrm_amount": "17919000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "156041000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분기타포괄손익",
+    "thstrm_amount": "118000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "330000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정지정금융부채신용위험조정",
+    "thstrm_amount": "2260000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "8571000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-38702000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타의영업손익",
+    "thstrm_amount": "207577000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "686638000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분순손실",
+    "thstrm_amount": "-21000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지배주주지분순이익",
+    "thstrm_amount": "686659000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "법인세차감전순이익",
+    "thstrm_amount": "924857000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업이익",
+    "thstrm_amount": "901069000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "판매와관리비",
+    "thstrm_amount": "1110899000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기초의 현금및현금성자산",
+    "thstrm_amount": "2175480000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산",
+    "thstrm_amount": "1584469000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "재무활동으로 인한 현금흐름",
+    "thstrm_amount": "4762540000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "임대보증금의 감소",
+    "thstrm_amount": "350000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "비지배투자자부채의 감소",
+    "thstrm_amount": "198771000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "임대보증금의 증가",
+    "thstrm_amount": "1245000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "비지배투자자부채의 증가",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유상증자로 인한 현금유입",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "비지배지분의 증가",
+    "thstrm_amount": "3243000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "자기주식 소각",
+    "thstrm_amount": "51532000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "배당금의 지급",
+    "thstrm_amount": "278946000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "차입부채의 순증감",
+    "thstrm_amount": "5446364000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "리스부채의감소",
+    "thstrm_amount": "35262000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "사채의증가",
+    "thstrm_amount": "4066549000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "사채의감소",
+    "thstrm_amount": "4190000000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자활동으로 인한 현금흐름",
+    "thstrm_amount": "-1258129000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "보증금의 감소",
+    "thstrm_amount": "12372000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "보증금의 증가",
+    "thstrm_amount": "1347000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타포괄손익-공정가치측정금융자산의처분",
+    "thstrm_amount": "3816230000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타포괄손익-공정가치측정금융자산의취득",
+    "thstrm_amount": "5027701000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "연결범위 변동으로 인한 순현금 유입",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "연결범위 변동으로 인한 순현금 유출",
+    "thstrm_amount": "33505000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "무형자산의 처분",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "관계기업의 처분",
+    "thstrm_amount": "113069000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자부동산의 처분",
+    "thstrm_amount": "1322000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유형자산의 처분",
+    "thstrm_amount": "667000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "무형자산의 취득",
+    "thstrm_amount": "7138000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "관계기업의 취득",
+    "thstrm_amount": "97027000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자부동산의 취득",
+    "thstrm_amount": "2935000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유형자산의 취득",
+    "thstrm_amount": "32136000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "영업활동으로 인한 현금흐름",
+    "thstrm_amount": "-4196698000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "자산ㆍ부채의 변동",
+    "thstrm_amount": "-5171090000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "손익조정항목",
+    "thstrm_amount": "-836075000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "배당금수취액",
+    "thstrm_amount": "282257000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "법인세납부액",
+    "thstrm_amount": "103746000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "이자지급액",
+    "thstrm_amount": "802973000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "이자수취액",
+    "thstrm_amount": "1748291000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "686638000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산의 환율변동효과",
+    "thstrm_amount": "101276000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산의 증감",
+    "thstrm_amount": "-692287000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "7613428000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "1649000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "1867180000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "1782560000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "3584666000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "377373000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "7611779000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "-278946000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "-278946000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "-278946000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "3243000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "3243000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식 소각",
+    "thstrm_amount": "-51532000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식 소각",
+    "thstrm_amount": "51532000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식 소각",
+    "thstrm_amount": "-51532000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채신용위험조정",
+    "thstrm_amount": "2260000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채신용위험조정",
+    "thstrm_amount": "2260000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채신용위험조정",
+    "thstrm_amount": "2260000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정금융자산평가손익",
+    "thstrm_amount": "26490000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정금융자산평가손익",
+    "thstrm_amount": "26490000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정금융자산평가손익",
+    "thstrm_amount": "26490000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": ""
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "156041000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "118000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "156041000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "156159000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-38702000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-38702000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-38702000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "330000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "330000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "330000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "-21000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "686659000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "686659000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "686638000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "1782560000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "1867180000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "3940847000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "8119369000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "4989000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "8114379000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "523792000000"
+   }
+  ],
+  "2025": [
+   {
+    "sj_div": "BS",
+    "account_nm": "자산 총계",
+    "thstrm_amount": "83385398000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "현금및현금성자산",
+    "thstrm_amount": "2630830000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기법인세자산",
+    "thstrm_amount": "110675000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이연법인세자산",
+    "thstrm_amount": "8706000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "상각후원가측정금융자산",
+    "thstrm_amount": "30621106000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타포괄손익-공정가치측정금융자산",
+    "thstrm_amount": "11259648000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기손익-공정가치측정금융자산",
+    "thstrm_amount": "37615585000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "무형자산",
+    "thstrm_amount": "62111000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "관계기업및공동기업투자",
+    "thstrm_amount": "534007000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "투자부동산",
+    "thstrm_amount": "280214000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타자산",
+    "thstrm_amount": "85987000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "유형자산",
+    "thstrm_amount": "114332000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "사용권자산",
+    "thstrm_amount": "62197000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본 총계",
+    "thstrm_amount": "9438104000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "지배주주지분",
+    "thstrm_amount": "9433337000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타자본구성요소",
+    "thstrm_amount": "539110000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타불입자본",
+    "thstrm_amount": "2355019000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본금",
+    "thstrm_amount": "1943851000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이익잉여금",
+    "thstrm_amount": "4595357000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "대손준비금 기적립액",
+    "thstrm_amount": "99943000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "대손준비금 전입(환입) 예정액",
+    "thstrm_amount": "25536000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "비지배주주지분",
+    "thstrm_amount": "4767000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "부채와 자본 총계",
+    "thstrm_amount": "83385398000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "발행사채",
+    "thstrm_amount": "4707188000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기법인세부채",
+    "thstrm_amount": "19711000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이연법인세부채",
+    "thstrm_amount": "266820000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "예수부채",
+    "thstrm_amount": "13001131000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기손익-공정가치측정금융부채",
+    "thstrm_amount": "13209597000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "부채 총계",
+    "thstrm_amount": "73947294000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "차입부채",
+    "thstrm_amount": "32673430000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타금융부채",
+    "thstrm_amount": "9714566000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타부채",
+    "thstrm_amount": "300281000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "충당부채",
+    "thstrm_amount": "54570000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "신용손실충당금전입액",
+    "thstrm_amount": "72904000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "상각후원가측정금융상품관련순손익",
+    "thstrm_amount": "-19484000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정금융자산관련순손익",
+    "thstrm_amount": "15944000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정금융상품관련순손익",
+    "thstrm_amount": "214139000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업외비용",
+    "thstrm_amount": "157140000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업외수익",
+    "thstrm_amount": "84297000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "총포괄손익",
+    "thstrm_amount": "1046695000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분포괄이익(손실)",
+    "thstrm_amount": "-221000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지배주주지분포괄이익",
+    "thstrm_amount": "1046916000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기본우선주당순이익",
+    "thstrm_amount": "2932"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기본보통주당순이익",
+    "thstrm_amount": "2882"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "희석보통주당순이익",
+    "thstrm_amount": "2882"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "순수수료손익",
+    "thstrm_amount": "1211726000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "수수료비용",
+    "thstrm_amount": "340963000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "수수료수익",
+    "thstrm_amount": "1552689000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "외환거래손익",
+    "thstrm_amount": "67063000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "법인세비용",
+    "thstrm_amount": "316236000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "순이자손익",
+    "thstrm_amount": "953761000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "이자비용",
+    "thstrm_amount": "1015429000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "이자수익",
+    "thstrm_amount": "1969190000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정금융상품",
+    "thstrm_amount": "695054000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "유효이자율 적용 이자수익",
+    "thstrm_amount": "1274136000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익",
+    "thstrm_amount": "15194000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "후속적으로 당기손익으로 재분류되는 항목",
+    "thstrm_amount": "-52732000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정채무증권평가손익",
+    "thstrm_amount": "-23428000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "-28796000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "-508000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "후속적으로 당기손익으로 재분류되지 않는 항목",
+    "thstrm_amount": "67926000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기손익-공정가치측정지정금융부채의 자기신용위험조정",
+    "thstrm_amount": "8712000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "100555000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-41341000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타의영업손익",
+    "thstrm_amount": "305962000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "1031501000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "대손준비금 반영후 조정이익",
+    "thstrm_amount": "1006062000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분순손실",
+    "thstrm_amount": "-98000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지배주주지분순이익",
+    "thstrm_amount": "1031599000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "법인세비용차감전순이익",
+    "thstrm_amount": "1347737000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "영업이익",
+    "thstrm_amount": "1420580000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "판매비와관리비",
+    "thstrm_amount": "1255627000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기초의 현금및현금성자산",
+    "thstrm_amount": "1584469000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산",
+    "thstrm_amount": "2630830000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "재무활동으로 인한 현금흐름",
+    "thstrm_amount": "9482144000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "48747000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "임대보증금의 감소",
+    "thstrm_amount": "1052000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "임대보증금의 증가",
+    "thstrm_amount": "304000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "비지배지분의 증가",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "사채의 증가",
+    "thstrm_amount": "2781295000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유상증자로 인한 현금유입",
+    "thstrm_amount": "649130000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "사채의 감소",
+    "thstrm_amount": "955000000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "비지배투자자부채의 감소",
+    "thstrm_amount": "159001000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "배당금의 지급",
+    "thstrm_amount": "328342000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "리스부채의 감소",
+    "thstrm_amount": "34776000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "차입부채의 순증가",
+    "thstrm_amount": "7578333000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자활동으로 인한 현금흐름",
+    "thstrm_amount": "-3035950000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "보증금의 감소",
+    "thstrm_amount": "1533000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "보증금의 증가",
+    "thstrm_amount": "1314000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타포괄손익-공정가치 측정 금융자산의 처분",
+    "thstrm_amount": "8604559000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타포괄손익-공정가치 측정 금융자산의 취득",
+    "thstrm_amount": "11586190000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "연결범위 변동으로 인한 순현금 유입",
+    "thstrm_amount": "40454000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "연결범위 변동으로 인한 순현금 유출",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "무형자산의 처분",
+    "thstrm_amount": "3397000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자부동산의 처분",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "관계기업투자의 처분",
+    "thstrm_amount": "65819000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유형자산의 처분",
+    "thstrm_amount": "980000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "무형자산의 취득",
+    "thstrm_amount": "16548000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "관계기업투자의 취득",
+    "thstrm_amount": "137388000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자부동산의 취득",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유형자산의 취득",
+    "thstrm_amount": "11252000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "영업활동으로 인한 현금흐름",
+    "thstrm_amount": "-5421616000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "자산ㆍ부채의 변동",
+    "thstrm_amount": "-5811430000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "손익조정항목",
+    "thstrm_amount": "-1531864000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "배당금수취액",
+    "thstrm_amount": "323875000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "법인세납부액",
+    "thstrm_amount": "437035000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "이자지급액",
+    "thstrm_amount": "839361000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "이자수취액",
+    "thstrm_amount": "1842698000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "1031501000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산의 환율변동효과",
+    "thstrm_amount": "21783000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산의 증감",
+    "thstrm_amount": "1024578000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "8119368000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "4989000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "8114379000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "523792000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "3940847000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "1782560000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "1867180000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "종속회사 연결납세 효과",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동(비지배지분의 변동)",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 소각",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 소각",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 소각",
+    "thstrm_amount": "-48747000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 소각",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 소각",
+    "thstrm_amount": "-48747000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 소각",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 소각",
+    "thstrm_amount": "-48747000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "328342000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "328342000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "328342000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연차배당",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": "161291000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": "487839000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": "649130000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "유상증자",
+    "thstrm_amount": "649130000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정채무증권평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정채무증권평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정채무증권평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정채무증권평가손익",
+    "thstrm_amount": "-23428000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정채무증권평가손익",
+    "thstrm_amount": "-23428000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정채무증권평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정채무증권평가손익",
+    "thstrm_amount": "-23428000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "100555000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "100555000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "100555000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치측정지분증권평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채의 자기신용위험조정",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채의 자기신용위험조정",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채의 자기신용위험조정",
+    "thstrm_amount": "8712000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채의 자기신용위험조정",
+    "thstrm_amount": "8712000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채의 자기신용위험조정",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채의 자기신용위험조정",
+    "thstrm_amount": "8712000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기손익-공정가치측정지정금융부채의 자기신용위험조정",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "-28796000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "-124000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "-28672000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "-28672000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업환산손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-41341000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-41341000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "-41341000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "확정급여제도의재측정요소",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "-508000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "-508000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "-508000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "지분법적용투자주식평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "1031599000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "1031599000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "1031501000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "-98000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본 총계",
+    "thstrm_amount": "9438104000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본 총계",
+    "thstrm_amount": "4767000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본 총계",
+    "thstrm_amount": "9433337000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본 총계",
+    "thstrm_amount": "539110000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본 총계",
+    "thstrm_amount": "4595357000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본 총계",
+    "thstrm_amount": "1943851000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본 총계",
+    "thstrm_amount": "2355019000000"
+   }
+  ]
+ },
+ "삼성전자": {
+  "2024": [
+   {
+    "sj_div": "BS",
+    "account_nm": "자산총계",
+    "thstrm_amount": "514531948000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "유동자산",
+    "thstrm_amount": "227062266000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "미수금",
+    "thstrm_amount": "9622974000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "현금및현금성자산",
+    "thstrm_amount": "53705579000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "단기상각후원가금융자산",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "단기당기손익-공정가치금융자산",
+    "thstrm_amount": "36877000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "선급비용",
+    "thstrm_amount": "3362824000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "매출채권",
+    "thstrm_amount": "43623073000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "재고자산",
+    "thstrm_amount": "51754865000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "매각예정분류자산",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타유동자산",
+    "thstrm_amount": "6046740000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "단기금융상품",
+    "thstrm_amount": "58909334000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "비유동자산",
+    "thstrm_amount": "287469682000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이연법인세자산",
+    "thstrm_amount": "14236468000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "무형자산",
+    "thstrm_amount": "23738566000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "관계기업 및 공동기업 투자",
+    "thstrm_amount": "12592117000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기손익-공정가치금융자산",
+    "thstrm_amount": "1175749000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타포괄손익-공정가치금융자산",
+    "thstrm_amount": "10580932000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "순확정급여자산",
+    "thstrm_amount": "3089571000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타비유동자산",
+    "thstrm_amount": "16111070000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "유형자산",
+    "thstrm_amount": "205945209000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본총계",
+    "thstrm_amount": "402192070000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "지배기업 소유주지분",
+    "thstrm_amount": "391687603000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타자본항목",
+    "thstrm_amount": "15873008000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "자본금",
+    "thstrm_amount": "897514000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "보통주자본금",
+    "thstrm_amount": "778047000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "우선주자본금",
+    "thstrm_amount": "119467000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이익잉여금",
+    "thstrm_amount": "370513188000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "주식발행초과금",
+    "thstrm_amount": "4403893000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "비지배지분",
+    "thstrm_amount": "10504467000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "부채와자본총계",
+    "thstrm_amount": "514531948000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "유동부채",
+    "thstrm_amount": "93326299000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "예수금",
+    "thstrm_amount": "991812000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "단기차입금",
+    "thstrm_amount": "13172504000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "미지급비용",
+    "thstrm_amount": "29613258000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "선수금",
+    "thstrm_amount": "1841420000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "유동성장기부채",
+    "thstrm_amount": "2207290000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "충당부채",
+    "thstrm_amount": "8216469000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "당기법인세부채",
+    "thstrm_amount": "4340171000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "매각예정분류부채",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타유동부채",
+    "thstrm_amount": "2025833000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "미지급금",
+    "thstrm_amount": "18547365000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "매입채무",
+    "thstrm_amount": "12370177000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "부채총계",
+    "thstrm_amount": "112339878000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "비유동부채",
+    "thstrm_amount": "19013579000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "이연법인세부채",
+    "thstrm_amount": "528231000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "사채",
+    "thstrm_amount": "14530000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "장기차입금",
+    "thstrm_amount": "3935860000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "장기충당부채",
+    "thstrm_amount": "3120044000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "순확정급여부채",
+    "thstrm_amount": "521410000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "기타비유동부채",
+    "thstrm_amount": "5383049000000"
+   },
+   {
+    "sj_div": "BS",
+    "account_nm": "장기미지급금",
+    "thstrm_amount": "5510455000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "영업이익",
+    "thstrm_amount": "32725961000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "기타수익",
+    "thstrm_amount": "1960338000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "기타비용",
+    "thstrm_amount": "1625229000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "판매비와관리비",
+    "thstrm_amount": "81582674000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "매출원가",
+    "thstrm_amount": "186562268000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "기본주당이익",
+    "thstrm_amount": "4950"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "희석주당이익",
+    "thstrm_amount": "4950"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "금융비용",
+    "thstrm_amount": "12985684000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "금융수익",
+    "thstrm_amount": "16703304000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "매출총이익",
+    "thstrm_amount": "114308635000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "법인세비용(수익)",
+    "thstrm_amount": "3078383000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "34451351000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "비지배지분",
+    "thstrm_amount": "829988000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "지배기업 소유지분",
+    "thstrm_amount": "33621363000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "법인세비용차감전순이익",
+    "thstrm_amount": "37529734000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "매출액",
+    "thstrm_amount": "300870903000000"
+   },
+   {
+    "sj_div": "IS",
+    "account_nm": "지분법이익",
+    "thstrm_amount": "751044000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "총포괄손익",
+    "thstrm_amount": "51296338000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "비지배지분",
+    "thstrm_amount": "1248139000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "지배기업 소유주지분",
+    "thstrm_amount": "50048199000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익",
+    "thstrm_amount": "16844987000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "후속적으로 당기손익으로 재분류되는 포괄손익",
+    "thstrm_amount": "15382480000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "현금흐름위험회피파생상품평가손익",
+    "thstrm_amount": "-38946000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "해외사업장환산외환차이",
+    "thstrm_amount": "15116099000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "305327000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "후속적으로 당기손익으로 재분류되지 않는 포괄손익",
+    "thstrm_amount": "1462507000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "기타포괄손익-공정가치금융자산평가손익",
+    "thstrm_amount": "2300166000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "순확정급여부채(자산) 재측정요소",
+    "thstrm_amount": "-766078000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "-71581000000"
+   },
+   {
+    "sj_div": "CIS",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "34451351000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기초현금및현금성자산",
+    "thstrm_amount": "69080893000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기말현금및현금성자산",
+    "thstrm_amount": "53705579000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "매각예정분류",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "재무활동현금흐름",
+    "thstrm_amount": "-7797243000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "장기차입금의 차입",
+    "thstrm_amount": "404954000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "비지배지분의 증감",
+    "thstrm_amount": "8511000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "사채 및 장기차입금의 상환",
+    "thstrm_amount": "1364508000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "단기차입금의 순증가(감소)",
+    "thstrm_amount": "5871346000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "배당금의지급",
+    "thstrm_amount": "10888749000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "-1811775000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "투자활동현금흐름",
+    "thstrm_amount": "-85381702000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "당기손익-공정가치금융자산의 처분",
+    "thstrm_amount": "309970000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타포괄손익-공정가치금융자산의 처분",
+    "thstrm_amount": "389680000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "장기금융상품의 처분",
+    "thstrm_amount": "4100008000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "매각예정자산의 처분으로 인한 현금유입액",
+    "thstrm_amount": "101563000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "당기손익-공정가치금융자산의 취득",
+    "thstrm_amount": "70982000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타포괄손익-공정가치금융자산의 취득",
+    "thstrm_amount": "185876000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "장기금융상품의 취득",
+    "thstrm_amount": "3987279000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "단기상각후원가금융자산의 순감소(증가)",
+    "thstrm_amount": "620858000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "단기당기손익-공정가치금융자산의 순감소(증가)",
+    "thstrm_amount": "-9735000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "단기금융상품의 순감소(증가)",
+    "thstrm_amount": "-32976756000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "사업결합으로 인한 현금유출액",
+    "thstrm_amount": "142156000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "기타투자활동으로 인한 현금유출입액",
+    "thstrm_amount": "17114000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "무형자산의 처분",
+    "thstrm_amount": "15869000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "관계기업 및 공동기업 투자의 처분",
+    "thstrm_amount": "33178000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유형자산의 처분",
+    "thstrm_amount": "156191000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "무형자산의 취득",
+    "thstrm_amount": "2335284000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "관계기업 및 공동기업 투자의 취득",
+    "thstrm_amount": "11710000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "유형자산의 취득",
+    "thstrm_amount": "51406355000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "영업활동현금흐름",
+    "thstrm_amount": "72982621000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "영업에서 창출된 현금흐름",
+    "thstrm_amount": "75830873000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "영업활동으로 인한 자산부채의 변동",
+    "thstrm_amount": "-1567557000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "조정",
+    "thstrm_amount": "42947079000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "34451351000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "배당금 수입",
+    "thstrm_amount": "268482000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "법인세 납부액",
+    "thstrm_amount": "6450044000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "이자의 지급",
+    "thstrm_amount": "675049000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "이자의 수취",
+    "thstrm_amount": "4008359000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "외화환산으로 인한 현금의 변동",
+    "thstrm_amount": "4821010000000"
+   },
+   {
+    "sj_div": "CF",
+    "account_nm": "현금및현금성자산의 증가(감소)",
+    "thstrm_amount": "-15375314000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동",
+    "thstrm_amount": "-76626000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동",
+    "thstrm_amount": "-76626000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체의 변동",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "897514000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "346652238000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "1280130000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "353233775000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "10444090000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "363677865000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기초자본",
+    "thstrm_amount": "4403893000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체내 자본거래 등",
+    "thstrm_amount": "-8511000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체내 자본거래 등",
+    "thstrm_amount": "-8511000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체내 자본거래 등",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체내 자본거래 등",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체내 자본거래 등",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체내 자본거래 등",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "연결실체내 자본거래 등",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "배당",
+    "thstrm_amount": "10912062000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "배당",
+    "thstrm_amount": "1102625000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "배당",
+    "thstrm_amount": "9809437000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "배당",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "배당",
+    "thstrm_amount": "9809437000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "배당",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "배당",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "391687603000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "10504467000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "402192070000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "15873008000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "4403893000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "897514000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자본총계",
+    "thstrm_amount": "370513188000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "현금흐름위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "현금흐름위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "현금흐름위험회피파생상품평가손익",
+    "thstrm_amount": "-38946000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "현금흐름위험회피파생상품평가손익",
+    "thstrm_amount": "-38946000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "현금흐름위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "현금흐름위험회피파생상품평가손익",
+    "thstrm_amount": "-38946000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "현금흐름위험회피파생상품평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업장환산외환차이",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업장환산외환차이",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업장환산외환차이",
+    "thstrm_amount": "14963848000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업장환산외환차이",
+    "thstrm_amount": "14963848000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업장환산외환차이",
+    "thstrm_amount": "152251000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업장환산외환차이",
+    "thstrm_amount": "15116099000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "해외사업장환산외환차이",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타",
+    "thstrm_amount": "26841000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타",
+    "thstrm_amount": "26841000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타",
+    "thstrm_amount": "26841000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치금융자산평가손익",
+    "thstrm_amount": "2300166000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치금융자산평가손익",
+    "thstrm_amount": "290246000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치금융자산평가손익",
+    "thstrm_amount": "2009920000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치금융자산평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치금융자산평가손익",
+    "thstrm_amount": "49024000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치금융자산평가손익",
+    "thstrm_amount": "1960896000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "기타포괄손익-공정가치금융자산평가손익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "순확정급여부채(자산) 재측정요소",
+    "thstrm_amount": "-18661000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "순확정급여부채(자산) 재측정요소",
+    "thstrm_amount": "-747417000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "순확정급여부채(자산) 재측정요소",
+    "thstrm_amount": "-747417000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "순확정급여부채(자산) 재측정요소",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "순확정급여부채(자산) 재측정요소",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "순확정급여부채(자산) 재측정요소",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "순확정급여부채(자산) 재측정요소",
+    "thstrm_amount": "-766078000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "33621363000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "829988000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "34451351000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "33621363000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "당기순이익",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "-1811775000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "-1811775000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "-1811775000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "자기주식의 취득",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "233746000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "-5685000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "239431000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "0"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "239431000000"
+   },
+   {
+    "sj_div": "SCE",
+    "account_nm": "관계기업 및 공동기업의 기타포괄손익에 대한 지분",
+    "thstrm_amount": "0"
+   }
+  ]
+ }
+}

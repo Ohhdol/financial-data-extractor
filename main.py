@@ -59,7 +59,8 @@ if not getattr(sys, 'frozen', False):
     _ensure_packages()
 
 import pandas as pd
-from modules.dart_client   import fetch_corp_list, search_company, extract_dart, extract_dart_quarterly, format_quarter_label, fetch_stock_codes
+from modules.dart_client   import fetch_corp_list, search_company, extract_dart, extract_dart_quarterly, format_quarter_label, fetch_stock_codes, fetch_industry_code, DartAuthError
+from modules.sector import classify_sector
 from modules.edgar_client  import extract_edgar
 from modules.excel_builder import build_excel
 
@@ -743,6 +744,9 @@ class App(tk.Tk):
         company_name: str  = name
         currency:     str  = "USD"
         price_lookup_identifier: Optional[str] = None
+        sector: Optional[str] = None  # ADR 0029; DART only, None = unclassified
+        failed_years: list = []                 # DART lookups that errored (ADR 0029 §7)
+        fs_basis_by_year: Optional[dict] = None  # {year: "CFS"|"OFS"}, DART only
 
         # ── 데이터 수집 ─────────────────────────────────────────
         if region == "K":
@@ -771,6 +775,12 @@ class App(tk.Tk):
             company_name, corp_code = selected
             self._log(f"  → {company_name} (corp_code: {corp_code})")
 
+            # Never raises (returns None on any failure) — a lookup problem
+            # leaves the filer unclassified rather than blocking the run.
+            sector = classify_sector(fetch_industry_code(dart_key, corp_code))
+            if sector:
+                self._log("  → 업종: 금융업 filer — 제조업 기준 지표는 N/A 처리됩니다 (ADR 0029)")
+
             try:
                 stock_codes = fetch_stock_codes(dart_key, {corp_code}, self._log)
                 price_lookup_identifier = stock_codes.get(corp_code)
@@ -787,6 +797,12 @@ class App(tk.Tk):
             try:
                 dart_data = extract_dart(dart_key, corp_code, company_name,
                                          start_year, end_year, self._log)
+            except DartAuthError as e:
+                # e carries only DART's own status/message (never the request
+                # URL), so unlike a requests error it is safe to show.
+                self._log(f"❌ DART 인증 오류 (status {e.status}): {e.message}", "err")
+                self._log("   API 키를 확인하세요.", "warn")
+                return
             except Exception as e:
                 self._log(f"❌ DART 추출 실패: {type(e).__name__}", "err")
                 return
@@ -794,6 +810,8 @@ class App(tk.Tk):
             year_data   = dart_data.get("year_data", {})
             valid_years = dart_data.get("valid_years", [])
             raw_by_year = dart_data.get("raw_by_year")
+            failed_years = sorted(dart_data.get("failed_years", {}))
+            fs_basis_by_year = dart_data.get("fs_used_by_year") or None
             currency    = "KRW"
 
         elif region == "U":
@@ -811,7 +829,11 @@ class App(tk.Tk):
             price_lookup_identifier = name.strip().upper()  # EDGAR ticker, already yfinance-compatible
 
         if not valid_years or not year_data:
-            self._log("❌ 유효한 데이터가 없습니다. 기업명/티커와 연도를 확인하세요.", "err")
+            if failed_years:
+                self._log("❌ DART 조회 실패 — 공시가 없는 것이 아니라 일시 오류일 수 있습니다. "
+                          "잠시 후 다시 실행하세요.", "err")
+            else:
+                self._log("❌ 유효한 데이터가 없습니다. 기업명/티커와 연도를 확인하세요.", "err")
             return
 
         if not self._running:
@@ -851,6 +873,9 @@ class App(tk.Tk):
                 include_sap_analysis = self.sap_var.get(),
                 price_lookup_identifier = price_lookup_identifier,
                 requested_years      = list(range(start_year, end_year + 1)),
+                sector               = sector,
+                failed_years         = failed_years or None,
+                fs_basis_by_year     = fs_basis_by_year,
             )
         except Exception as e:
             self._log(f"❌ Excel 생성 실패: {e}", "err")
@@ -904,6 +929,10 @@ class App(tk.Tk):
         company_name, corp_code = selected
         self._log(f"  → {company_name} (corp_code: {corp_code})")
 
+        sector = classify_sector(fetch_industry_code(dart_key, corp_code))
+        if sector:
+            self._log("  → 업종: 금융업 filer — 제조업 기준 지표는 N/A 처리됩니다 (ADR 0029)")
+
         if not self._running:
             return
 
@@ -946,6 +975,7 @@ class App(tk.Tk):
                 raw_by_year_dart=None, krw_rate=1.0, log=self._log,
                 include_sap_analysis=self.sap_var.get(),
                 quarterly_data=quarterly_data, quarterly_periods=valid_periods,
+                sector=sector,
             )
         except Exception as e:
             self._log(f"❌ Excel 생성 실패: {e}", "err")
