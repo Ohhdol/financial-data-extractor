@@ -116,7 +116,7 @@ The **조회 방식** dropdown switches between `annual` and `quarterly`.
 
 Automatically diagnoses financial pain points (profitability, working capital, FCF, SG&A, etc.) and maps them to SAP solutions using a YAML knowledge base.
 
-To update product names or add new solutions — **no code changes needed**, just edit `modules/sap_kb.yaml`:
+To update product names or add new solutions, **no code changes needed**: just edit `modules/sap_kb.yaml`:
 
 ```yaml
 meta:
@@ -140,7 +140,7 @@ Changes take effect on next app launch.
 | Script | Purpose | Run |
 |---|---|---|
 | `run_evals.py` | Regression-checks `DART_ACCOUNT_MAP` against a golden dataset of manually-verified companies. Run before accepting any account-map change. | `python run_evals.py` |
-| `discover_accounts.py` | Samples ~50 listed DART companies, proposes new account-label mappings via Claude, checks each against the golden dataset inline. Never edits source — writes a review file for manual approval. Requires `pip install -r requirements-discovery.txt` and an Anthropic API key. | `python discover_accounts.py` |
+| `discover_accounts.py` | Samples ~50 listed DART companies, proposes new account-label mappings via Claude, checks each against the golden dataset inline. Never edits source; it writes a review file for manual approval. Requires `pip install -r requirements-discovery.txt` and an Anthropic API key. | `python discover_accounts.py` |
 
 ---
 
@@ -167,7 +167,7 @@ Changes take effect on next app launch.
 | Item | Detail |
 |---|---|
 | DART unlisted companies | Non-listed companies with no DART disclosure obligation cannot be queried |
-| EPS (international) | Shown in original currency per share — KRW conversion not applied |
+| EPS (international) | Shown in original currency per share (KRW conversion not applied) |
 
 ---
 
