@@ -168,4 +168,4 @@ pyyaml>=6.0
 
 ---
 
-*Built by 오석준 (seokjun.oh@sap.com) — SAP Korea Business AI STAR Intern*
+*Built by Seokjun Oh ([@Ohhdol](https://github.com/Ohhdol)) during the SAP Korea Business AI internship.*

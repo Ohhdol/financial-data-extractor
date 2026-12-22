@@ -3,14 +3,17 @@ SEC EDGAR client — 미국기업 재무제표 추출 (full account list)
 """
 from __future__ import annotations
 
+import os
 import time
 from typing import Callable, Optional
 
 import pandas as pd
 import requests
 
+# SEC asks every client to identify itself with a contact address:
+# set SEC_USER_AGENT, e.g. "FinancialDataExtractor you@example.com".
 EDGAR_HEADERS = {
-    "User-Agent": "SAPFinancialExtractor contact@sap.com",
+    "User-Agent": os.environ.get("SEC_USER_AGENT", "FinancialDataExtractor admin@example.com"),
     "Accept-Encoding": "gzip, deflate",
 }
 
